@@ -409,8 +409,10 @@ def _tap_gaps_ms(reader: "EvdevReader", events: list[tuple[int, int, int]]) -> l
 
 def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> None:
     with Step(ledger, "the click battery plants the tap"):
+        # The idempotent lane's answer counts (night-latenight-1):
+        # the contract is the tap stands AND the grant is armed.
         rc, out = _run(binary, ["attach"], sudo_user=handover_user)
-        if not (rc == 0 and "tap attached" in out):
+        if not (rc == 0 and ("tap attached" in out or "tap is already attached" in out)):
             ledger.fail_row("the click battery plants the tap", f"rc={rc}: {out[:200]}")
             return
 

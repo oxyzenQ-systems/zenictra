@@ -183,8 +183,10 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
     # refuses without it — the battery's first live run read exactly
     # that refusal, named.
     with Step(ledger, "the pristine battery plants the tap"):
+        # The idempotent lane's answer counts (night-latenight-1):
+        # the contract is the tap stands AND the grant is armed.
         rc, out = _run(binary, ["attach"], sudo_user=handover_user)
-        if not (rc == 0 and "tap attached" in out):
+        if not (rc == 0 and ("tap attached" in out or "tap is already attached" in out)):
             ledger.fail_row("the pristine battery plants the tap", f"rc={rc}: {out[:200]}")
             return
 

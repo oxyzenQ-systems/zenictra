@@ -7102,6 +7102,46 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-critical-estate-1 (2027-01-02) — the Kani lane split by estate, the proof lanes ride their subjects, the seat battery's failures name themselves
+
+- The proven-laws lane splits by SUBJECT (the owner's speed law,
+  the zyntralium micro-runner doctrine applied): `kani.yml` proves
+  the tap and wire estate (the kernel-side seats under src/ebpf/ —
+  ten families, every leg minutes), and the new `kani-scene.yml`
+  proves the scene estate (the blackhole field's six Z20 legs,
+  including the two void corner legs — the lane's measured SAT tail
+  at ~19 and ~24 minutes, at its floor after the eight rounds the
+  harness module's doc records: one point per instance is the
+  honest atom, and a symbolic f64 pair's solve does not shrink by
+  runner count). The subjects are disjoint by the harness module's
+  own imports, so the split is sound by the shared-predicate law.
+- Each proof lane rides ONLY when its own proven surface moves
+  (paths: src/ebpf + the build graph for the tap lane,
+  src/overlay + the build graph for the scene lane) — a docs,
+  scripts, packaging, or CI-only push skips both lanes entirely,
+  and the owner's wait for the common push drops from the SAT tail
+  (24-34 minutes) to the other lanes' own minutes (measured: every
+  other workflow ≤ ~6 minutes). The other lanes were measured and
+  left as they are: the e2e matrix already runs nine parallel
+  micro-VM legs (~4.4 minutes each), supermassive ~5.3, proof ~3.6,
+  cross-arch ~3, reproducible ~1.7.
+- The seat batteries' plant rows accept the idempotent attach's
+  answer (the contract is the tap stands AND the grant is armed —
+  attach guarantees both shapes), so a compositor failure in one
+  battery no longer cascades "already attached" refusals into the
+  batteries after it (the owner's live run report).
+- The window battery's compositor failure now names its CAUSE: a
+  pre-flight row when sway is absent on the host (the install
+  command named), and on a socket timeout the FAIL row carries the
+  sway log's own tail plus the process state — the workdir (with
+  sway.log) stays on disk for the next read instead of being
+  removed with the evidence.
+- README: the two footer quotes ("No daemon. No X11. No reaching
+  for the mouse. Just keys." and "built with curiosity") are
+  removed as redundant; the systemd/udev/uinput sections were
+  re-read against the night-latenight-1 state and carry no stale
+  recipe.
+
 ### night-latenight-2 (2027-01-02) — the 2027 master logo: the owner's third pick, the round-corner form, the evidence regenerated
 
 - The owner approved the 2027 artwork master ahead of the LTS

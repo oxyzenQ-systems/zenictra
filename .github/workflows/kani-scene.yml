@@ -1,0 +1,261 @@
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
+#
+# oQs Guard - Kani Scene (night-critical-estate-1, the owner's speed
+# law): the Kani lane's SCENE estate — the overlay's blackhole field
+# under the verifier (night-frontier-Z20, the second estate).
+#
+# night-critical-estate-1 splits the proven-laws lane by SUBJECT:
+# this file proves the scene's structural laws whole-space (the hole
+# black at every attitude, the void exactly zero beyond every field,
+# the arms exactly nothing past their fifth fold, the weight bounded
+# everywhere, and the rest line's coordinate mirror), and the tap and
+# wire estate (the kernel-side seats under src/ebpf/) rides its own
+# lane, kani.yml. The subjects are disjoint by the harness module's
+# own imports: the scene harnesses read src/overlay's field
+# arithmetic (blackhole_weight, seesaw_args, hole_radius) and never
+# a re-derivation — the shared-predicate law is what makes the split
+# sound. Each lane rides ONLY when its own proven surface moves (the
+# paths below, plus the shared build graph: the manifests, the
+# toolchain pins, the cargo config), so a docs, scripts, packaging,
+# or CI-only push skips both lanes and the owner's wait for the
+# common push drops from the SAT tail to the other lanes' minutes.
+#
+# The wall this lane carries, named and honest: the two void corner
+# legs are the estate's measured SAT tail — ~19 and ~24 minutes of
+# bit-blasted float miter per corner, ONE point per instance (the
+# atom the harness module's eight measured rounds landed on: the
+# solver cannot cross a multiplier miter with a symbolic bound,
+# unbudged by solver swaps, by the root and exponential brackets,
+# by point-table shrinkage, and by the carve-out itself), and a
+# symbolic f64 pair's solve does not shrink by runner count. The
+# lane's caps are the measured numbers, not a hope; a leg that
+# outmeasures its cap still goes red — the honest signal that a
+# reshape regressed the verifier. A docs or CI-only push waits
+# nothing here; a scene push carries the tail once, per push, in
+# parallel with every other lane.
+#
+# The build prerequisites ride the same pair every root-crate lane
+# carries: the bootstrap provides the dated nightly pin and bpf-linker
+# that build.rs's nested staging hard-requires — a Kani build compiles
+# the same build.rs as every other lane, so a missing prerequisite is
+# a red verifier run with no proof in it. No apt surface: the pure
+# stack needs no host headers.
+
+---
+name: oQs Guard - Kani Scene
+
+"on":
+  push:
+    paths:
+      - "src/overlay/**"
+      - "build.rs"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - "scripts/dev/bootstrap-ebpf.sh"
+      - "scripts/ci/stable-pin.sh"
+      - ".github/workflows/kani-scene.yml"
+  pull_request:
+    paths:
+      - "src/overlay/**"
+      - "build.rs"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - "scripts/dev/bootstrap-ebpf.sh"
+      - "scripts/ci/stable-pin.sh"
+      - ".github/workflows/kani-scene.yml"
+  # Manual trigger from the Actions tab — the on-demand full run.
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+# Rapid pushes to the same ref cancel the superseded run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kani-scene:
+    name: prove ${{ matrix.family.name }}
+    runs-on: ubuntu-24.04
+    # A cap, not a speed claim: twelve minutes per leg, with the two
+    # void corner legs on their measured carve-out numbers (25) — the
+    # SAT tail the header names.
+    timeout-minutes: ${{ matrix.family.timeout || 12 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        family:
+          # night-frontier-Z20: the scene's first seat under the
+          # verifier - the blackhole field's structural laws. Five
+          # CI rounds measured the whole-stage and whole-grid walks
+          # past every cap, and the root cause has a name: the SAT
+          # solver cannot cross a multiplier miter with a symbolic
+          # bound (the squared radius's bound is itself a product
+          # of the symbolic pixel) - the classical wall for
+          # bit-blasted arithmetic, unbudged by solver swaps and by
+          # the root and exponential brackets the earlier rounds
+          # tried, and the point tables multiplied the cost past the
+          # cap again. The round that isolated the cause read the
+          # durations whole: the old families prove in one to three
+          # minutes a leg, the mirror (pure coordinate arithmetic,
+          # no field, no models) in six - the pipeline's own price
+          # for a float miter, and every field walk is a stack of
+          # them. The answer the lane takes: one field walk per
+          # point, two points per law (the deepest and the edge,
+          # named in the calls with a sanity assert), the stage
+          # cells and the points LITERAL so every bound is a
+          # constant, and the two named brackets - the root and the
+          # exponential, each sound by the superset, each replacing
+          # verifier model machinery the rounds measured past every
+          # cap - on all four field-calling laws, on the pinned
+          # verifier's experimental -Z stubbing lane; the whole
+          # attitude square stays symbolic, the claim's teeth, and
+          # the mirror keeps the real transcendentals and the
+          # default solver. The bounds law partitions the attitude
+          # square (the finite box symbolic, the NaN and infinite
+          # corners literal). The void's corner legs alone ride the
+          # carve-out, one leg per point - the only off-axis points
+          # in the set, the deepest miter, the pair in one instance
+          # outmeasuring the wall and then the carve-out - while
+          # every other leg keeps the twelve-minute wall; the root's
+          # bracket carries the corners' literal arguments as named
+          # constant ranges, the product miter the legs' own times
+          # scaled with, deleted at its widest. The harnesses ride
+          # the field's own shared arithmetic (seesaw_args), never a
+          # re-derivation; the byte-equal layer through cos and exp
+          # stays with the whole-grid pins - the solver's float
+          # models are ranged over-approximations, named in the
+          # harness module's own doc.
+          - name: scene-hole-law (the hole is black at every attitude, Z20)
+            args: >-
+              -Z stubbing
+              --no-overflow-checks
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
+          - name: scene-void-law (the void is exactly black beyond every field, Z20)
+            # The void's corners are the only off-axis points in
+            # the set - their u and v two-term combinations of
+            # the symbolic attitude, twice the bit-blasted
+            # multiplies of the on-axis points the other field
+            # legs ride. The pair in one SAT instance
+            # outmeasured the wall and then this carve-out's own
+            # twenty-five, the solver alive at both cuts; split
+            # one corner per leg, this one proved inside
+            # nineteen minutes. The root's bracket now carries
+            # the corner's literal argument as a named constant
+            # range - the product miter the legs' own times
+            # scaled with, deleted.
+            timeout: 25
+            args: >-
+              -Z stubbing
+              --no-overflow-checks
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_is_black_beyond_every_field
+          - name: scene-void-wide-law (the wide cell's void, Z20)
+            # The same law's second corner, on its own leg: one
+            # corner walk per SAT instance, the family split the
+            # heaviest walk measured into. Alone it still
+            # outmeasured the carve-out - the widest squared
+            # radius in the set - so the root's bracket carries
+            # this corner's literal argument as a named constant
+            # range too, the miter gone from the widest walk.
+            timeout: 25
+            args: >-
+              -Z stubbing
+              --no-overflow-checks
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_on_the_wide_cell_is_black
+          - name: scene-arms-law (the arms end past their fifth fold, Z20)
+            args: >-
+              -Z stubbing
+              --no-overflow-checks
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_arms_end_past_the_fifth_fold
+          - name: scene-bounds-law (the weight is bounded everywhere, Z20)
+            args: >-
+              -Z stubbing
+              --no-overflow-checks
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_weight_is_bounded_everywhere
+          - name: scene-mirror-law (the rest line mirrors the coordinates, Z20)
+            args: >-
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_rest_line_mirrors_the_coordinates
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          # The checkout token never outlives this step.
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          # The zejtron night recipe, adopted for the same fleet: the
+          # public resolvers go IN FRONT of /etc/resolv.conf —
+          # appending would fall past glibc's three-slot MAXNS window.
+          # This lane needs it for the kani toolchain download.
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Restore the Kani verifier cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ~/.kani
+          key: kani-verifier-0.69.0-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Restore the verifier's compile cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            target/kani
+          key: kani-target-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'src/**/*.rs', 'build.rs') }}
+          restore-keys: |
+            kani-target-${{ runner.os }}-
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          # The root lane's pin (gate-keepers section 1 verifies it):
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
+          # The Kani build compiles the same build.rs every lane runs,
+          # so the nested nightly staging needs its prerequisites:
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # v1.1 SHA pin (the line-length law keeps the long-form comment
+      # above the use; the bare "# v1.1" token rides the pin line
+      # itself so the actions-pin health sweep enlists it). The version
+      # is pinned with the bundle cache above — 'latest' would float
+      # under a fixed cache key. The verifier moves in LOCKSTEP with
+      # the root MSRV (night-cybermaster-3): Kani compiles this crate
+      # with the rustc its bundle carries, and cargo refuses a crate
+      # whose rust-version is newer than that rustc — 0.68.0 carried
+      # a 1.100 nightly, below the 1.101.0 MSRV; 0.69.0 rides the
+      # 1.102 betas. A bump of the stable pin checks this pin too.
+      # The args ride the matrix family:
+      # --exact plus the family's fully qualified harness names, so
+      # each leg proves exactly its own laws and nothing else (the
+      # multi-filter semantics are the verifier's own documented
+      # contract: one --harness flag per harness).
+      - name: Install the Kani verifier and prove the family
+        uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f  # v1.1
+        with:
+          kani-version: '0.69.0'
+          args: --output-format terse --exact ${{ matrix.family.args }}

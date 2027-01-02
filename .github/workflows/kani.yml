@@ -2,52 +2,59 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
-# oQs Guard - Kani (night-independent-3): the proven-laws lane.
-# The bounded-model-checking verifier compiles the pure law
-# harnesses - fifty-six of them across the matrix's sixteen legs,
-# the tap's seats under src/ebpf/ and the scene's first seat
-# (night-frontier-Z20, the second estate) - and proves each
-# invariant, not a sampled slice of it.
+# oQs Guard - Kani (night-independent-3): the proven-laws lane, the
+# TAP AND WIRE estate (night-critical-estate-1, the owner's speed
+# law). The bounded-model-checking verifier compiles the pure law
+# harnesses and proves each invariant, not a sampled slice of it.
+#
+# night-critical-estate-1 splits the lane by its SUBJECT: this file
+# proves the tap and the wire - the kernel-side seats under
+# src/ebpf/ (the floor corpus, the key domain, the ring, the touch
+# frames, the books, the wire diamond, the whole dispatch) - and the
+# SCENE estate (the blackhole field's structural laws, night-
+# frontier-Z20) rides its own lane, kani-scene.yml, whose two void
+# corner legs carry the lane's measured SAT tail (~20 minutes of
+# bit-blasted float miter per corner, at its floor after the eight
+# rounds the harness module's doc records - one point per instance
+# is the honest atom, and a symbolic f64 pair's solve does not
+# shrink by runner count). Each lane rides ONLY when its own proven
+# surface moves: a docs, scripts, packaging, or CI-only push skips
+# both, and a src/ebpf push skips the scene lane - the owner's wait
+# for the common push drops from the SAT tail to the lanes' own
+# minutes. The subjects are disjoint by the harness module's own
+# imports: the tap estate reads src/ebpf, the scene estate reads
+# src/overlay - the shared-predicate law (a harness reads the
+# field's own arithmetic, never a re-derivation) is what makes the
+# split sound. The build graph is shared, so both lanes also ride
+# the shared inputs (the manifests, the toolchain pins, build.rs,
+# the cargo config): a build break is the CI lane's first verdict,
+# and these lanes own the laws.
+#
 # Unit tests sample; this lane quantifies or, where the law is a
 # concrete boundary cell, it proves the cell whole: the floor corpus
 # rides ONE HARNESS PER CELL (a literal release, literal numbers), so
 # the pointer model meets neither a corpus array nor a byte index.
 #
-# The laws the lane proves (each named in the harness module's own
-# doc): the 6.6 kernel floor verdict equals the numeric (major, minor)
-# law over the symbolic release space, the rc suffix never moves a
-# verdict, the component parser reads leading digits only, the
-# observation domain is EXACTLY the written evdev letter rows
-# (letters only, since night-masterclass-5 — the edit mode's lanes
-# are the overlay's own), the
-# filter and the keys table cannot drift, and every letter glyph
-# stays inside the 5-bit row domain with one case-folded shape —
-# plus the night-frontier-Z1 depth families: the ring's
-# burst-capacity floor law over its two orthogonal whole-space
-# windows (the whole u16 ring window at the shipped stride, and
-# every record shape at the shipped ring — the theoretical
-# cross-product with a symbolic divisor outmeasures the leg cap,
-# measured, so the lane walks the two real axes) with the shipped
-# 2730-record cell and the 16-byte record ABI, the
-# touch wire's MT protocol B frame laws (the tracking-id wheel band,
-# the BTN_TOUCH edge, the down/up/lift-all frames — no motion axis
-# ever), and the books law's induction step (every legal
-# interleaving preserves the active-touch book).
-#
-# The scene's first seat (night-frontier-Z20, the second estate):
-# the blackhole field's structural laws whole-space - the hole
-# black at every attitude (the whole f64 square), the void exactly
-# zero beyond every field, the arms exactly nothing past their
-# fifth fold, the weight finite inside [0, 1] at every attitude
-# pair, and the rest line's coordinate mirror - proven over the
-# field's own shared arithmetic (seesaw_args, never a
-# re-derivation); the byte-equal layer through cos and exp stays
-# with the whole-grid pins, named in the harness module's own doc.
-#
-# The lane rides push and PR unfiltered (the estate's blind posture —
-# no path filter, no branch filter, the same shape ci.yml and
-# miri.yml carry), and workflow_dispatch is the on-demand full run.
-# No schedule rides the test lanes.
+# This file's laws: the 6.6 kernel floor verdict equals the numeric
+# (major, minor) law over the symbolic release space, the rc suffix
+# never moves a verdict, the component parser reads leading digits
+# only, the observation domain is EXACTLY the written evdev letter
+# rows (letters only, since night-masterclass-5 — the edit mode's
+# lanes are the overlay's own), the filter and the keys table cannot
+# drift, and every letter glyph stays inside the 5-bit row domain
+# with one case-folded shape — plus the night-frontier-Z1 depth
+# families: the ring's burst-capacity floor law over its two
+# orthogonal whole-space windows (the whole u16 ring window at the
+# shipped stride, and every record shape at the shipped ring — the
+# theoretical cross-product with a symbolic divisor outmeasures the
+# leg cap, measured, so the lane walks the two real axes) with the
+# shipped 2730-record cell and the 16-byte record ABI, the touch
+# wire's MT protocol B frame laws (the tracking-id wheel band, the
+# BTN_TOUCH edge, the down/up/lift-all frames — no motion axis
+# ever), the books law's induction step (every legal interleaving
+# preserves the active-touch book), the three-wire confluence
+# diamond (night-frontier-Z15), and the whole-dispatch family (the
+# Z17 diamond completed).
 #
 # The build prerequisites ride the same pair every root-crate lane
 # carries: the bootstrap provides the dated nightly pin and bpf-linker
@@ -69,22 +76,34 @@
 # the split is the zylaxion night-frontier-Z7 lesson landed here. A
 # leg that outmeasures its cap still goes red - the honest signal
 # that a reshape regressed the verifier.
-#
-# The loom verdict (the other half of the proven-datapath pitch,
-# answered honestly, the zylaxion shape kept): NO loom. The
-# concurrency surface is the player's own poll loop plus the kernel
-# ring buffer — no hand-rolled lock-free algorithm to prove — and the
-# ring's ordering laws are pinned by the unit suite and the burst
-# probes. A loom dependency here would model-check the vendors'
-# internals, not this tree's code: theater, not proof. The Kani half
-# is the honest half and it is wired below.
-
 ---
-name: oQs Guard - Kani
+name: oQs Guard - Kani (tap and wire)
 
 "on":
   push:
+    paths:
+      - "src/ebpf/**"
+      - "ebpf/**"
+      - "build.rs"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - "scripts/dev/bootstrap-ebpf.sh"
+      - "scripts/ci/stable-pin.sh"
+      - ".github/workflows/kani.yml"
   pull_request:
+    paths:
+      - "src/ebpf/**"
+      - "ebpf/**"
+      - "build.rs"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - "scripts/dev/bootstrap-ebpf.sh"
+      - "scripts/ci/stable-pin.sh"
+      - ".github/workflows/kani.yml"
   # Manual trigger from the Actions tab — the on-demand full run.
   workflow_dispatch:
 
@@ -219,97 +238,6 @@ jobs:
               --harness ebpf::kani_proofs::dispatch_proofs::the_echo_boundary_judges_the_same_press_by_its_order
               --harness ebpf::kani_proofs::dispatch_proofs::the_modal_boundary_judges_the_same_press_by_the_door
               --harness ebpf::kani_proofs::dispatch_proofs::the_mode_boundary_judges_the_same_press_by_the_mode
-          # night-frontier-Z20: the scene's first seat under the
-          # verifier - the blackhole field's structural laws. Five
-          # CI rounds measured the whole-stage and whole-grid walks
-          # past every cap, and the root cause has a name: the SAT
-          # solver cannot cross a multiplier miter with a symbolic
-          # bound (the squared radius's bound is itself a product
-          # of the symbolic pixel) - the classical wall for
-          # bit-blasted arithmetic, unbudged by solver swaps and by
-          # the root and exponential brackets the earlier rounds
-          # tried, and the point tables multiplied the cost past the
-          # cap again. The round that isolated the cause read the
-          # durations whole: the old families prove in one to three
-          # minutes a leg, the mirror (pure coordinate arithmetic,
-          # no field, no models) in six - the pipeline's own price
-          # for a float miter, and every field walk is a stack of
-          # them. The answer the lane takes: one field walk per
-          # point, two points per law (the deepest and the edge,
-          # named in the calls with a sanity assert), the
-          # stage cells and the points LITERAL so every bound is a
-          # constant, and the two named brackets - the root and the
-          # exponential, each sound by the superset, each replacing
-          # verifier model machinery the rounds measured past
-          # every cap - on all four field-calling laws, on the
-          # pinned verifier's experimental -Z stubbing lane; the
-          # whole attitude square stays symbolic, the claim's
-          # teeth, and the mirror keeps the real transcendentals
-          # and the default solver. The bounds law partitions the
-          # attitude square (the finite box symbolic, the NaN and
-          # infinite corners literal). The void's corner legs alone
-          # ride the carve-out, one leg per point - the only
-          # off-axis points in the set, the deepest miter, the
-          # pair in one instance outmeasuring the wall and then
-          # the carve-out - while every other leg keeps the
-          # twelve-minute wall; the root's bracket carries the
-          # corners' literal arguments as named constant ranges,
-          # the product miter the legs' own times scaled with,
-          # deleted at its widest. The harnesses ride the field's
-          # own shared arithmetic (seesaw_args), never a
-          # re-derivation; the byte-equal layer through cos and
-          # exp stays with the whole-grid pins - the solver's
-          # float models are ranged over-approximations, named in
-          # the harness module's own doc.
-          - name: scene-hole-law (the hole is black at every attitude, Z20)
-            args: >-
-              -Z stubbing
-              --no-overflow-checks
-              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
-          - name: scene-void-law (the void is exactly black beyond every field, Z20)
-            # The void's corners are the only off-axis points in
-            # the set - their u and v two-term combinations of
-            # the symbolic attitude, twice the bit-blasted
-            # multiplies of the on-axis points the other field
-            # legs ride. The pair in one SAT instance
-            # outmeasured the wall and then this carve-out's own
-            # twenty-five, the solver alive at both cuts; split
-            # one corner per leg, this one proved inside
-            # nineteen minutes. The root's bracket now carries
-            # the corner's literal argument as a named constant
-            # range - the product miter the legs' own times
-            # scaled with, deleted.
-            timeout: 25
-            args: >-
-              -Z stubbing
-              --no-overflow-checks
-              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_is_black_beyond_every_field
-          - name: scene-void-wide-law (the wide cell's void, Z20)
-            # The same law's second corner, on its own leg: one
-            # corner walk per SAT instance, the family split the
-            # heaviest walk measured into. Alone it still
-            # outmeasured the carve-out - the widest squared
-            # radius in the set - so the root's bracket carries
-            # this corner's literal argument as a named constant
-            # range too, the miter gone from the widest walk.
-            timeout: 25
-            args: >-
-              -Z stubbing
-              --no-overflow-checks
-              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_on_the_wide_cell_is_black
-          - name: scene-arms-law (the arms end past their fifth fold, Z20)
-            args: >-
-              -Z stubbing
-              --no-overflow-checks
-              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_arms_end_past_the_fifth_fold
-          - name: scene-bounds-law (the weight is bounded everywhere, Z20)
-            args: >-
-              -Z stubbing
-              --no-overflow-checks
-              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_weight_is_bounded_everywhere
-          - name: scene-mirror-law (the rest line mirrors the coordinates, Z20)
-            args: >-
-              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_rest_line_mirrors_the_coordinates
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin

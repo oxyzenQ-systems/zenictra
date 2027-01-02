@@ -329,8 +329,12 @@ def _wait_display(runtime_dir: str, timeout: float = 20.0) -> str | None:
 
 def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> None:
     with Step(ledger, "the compositor session comes up headless"):
+        # The plant row accepts the idempotent lane's answer too: the
+        # contract is the tap stands AND the grant is armed — attach
+        # guarantees both shapes, a fresh plant and a re-grant
+        # (night-latenight-1) alike.
         rc, out = _run(binary, ["attach"], sudo_user=handover_user)
-        if not (rc == 0 and "tap attached" in out):
+        if not (rc == 0 and ("tap attached" in out or "tap is already attached" in out)):
             ledger.fail_row("the window battery plants the tap", f"rc={rc}: {out[:200]}")
             return
 
@@ -371,6 +375,18 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             )
             return
 
+        # The seat's own pre-flight: sway must exist on this host —
+        # the proof seat's environment fact, named before the wait
+        # (a missing binary answers "command not found" into the log
+        # and the wait would burn twenty seconds learning it).
+        sway_bin = shutil.which("sway")
+        if sway_bin is None:
+            ledger.fail_row(
+                "the headless compositor session comes up",
+                "sway is not installed on this host — the proof seat's compositor: "
+                "install it (pacman -S sway / apt-get install sway) and re-run",
+            )
+            return
         sway_log = open(os.path.join(workdir, "sway.log"), "w+b")
         sway = subprocess.Popen(
             _env_user(handover_user, runtime_dir)
@@ -387,10 +403,21 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         try:
             display = _wait_display(runtime_dir)
             if display is None:
+                # The seat died or never bound: the log carries the
+                # verdict. Name it in the row and KEEP the workdir —
+                # the next run and the owner read the same log.
+                sway_log.flush()
+                sway_log.seek(0)
+                tail = sway_log.read().decode(errors="replace").strip()[-400:]
+                alive = sway.poll() is None
                 ledger.fail_row(
                     "the headless compositor session comes up",
-                    f"no wayland socket in {runtime_dir} after 20 s (sway pid {sway.pid})",
+                    f"no wayland socket in {runtime_dir} after 20 s "
+                    f"(sway pid {sway.pid}, "
+                    f"{'alive' if alive else f'exited rc={sway.returncode}'}): "
+                    f"{tail or '(the log is empty)'}",
                 )
+                sway.terminate()
                 return
             ledger.info("sway bound the display", display)
 
@@ -412,7 +439,9 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
                 ledger, binary, handover_user, runtime_dir, display, shots, config_dir
             )
         finally:
-            # The compositor teardown: SIGTERM to sway, then the dir.
+            # The compositor teardown: SIGTERM to sway, then the dir —
+            # the dir EXCEPT on a seat failure, where the sway log is
+            # the evidence the next run and the owner read.
             if sway.poll() is None:
                 sway.send_signal(signal.SIGTERM)
                 try:
@@ -420,7 +449,14 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
                 except subprocess.TimeoutExpired:
                     sway.kill()
             sway_log.close()
-            shutil.rmtree(workdir, ignore_errors=True)
+            if display is not None:
+                shutil.rmtree(workdir, ignore_errors=True)
+            else:
+                print(
+                    f"nightproof: the seat failed — the workdir stays at "
+                    f"{workdir} (sway.log inside) for the next read",
+                    flush=True,
+                )
 
         with Step(ledger, "the window battery leaves no residue"):
             rc, out = _run(binary, ["detach"])

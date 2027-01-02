@@ -1811,11 +1811,3 @@ AGPL-3.0-only OR LicenseRef-Commercial — see [LICENSE](LICENSE) and
 
 © 2025-2027 rezky_nightky (oxyzenQ). All rights reserved. zenictra and the
 zenictra logo are trademarks of rezky_nightky (oxyzenQ).
-
-<p align="center">
-  <em>No daemon. No X11. No reaching for the mouse. Just keys.</em>
-</p>
-
-<p align="center">
-  <em>built with curiosity</em>
-</p>
