@@ -25,7 +25,7 @@ format and the event dispatch, the same class of crate as `libc`),
 not a GUI framework — everything a toolkit would do, this tree
 does itself, in files you can read in an afternoon. The whole
 resolve graph — the shipped binary plus its build plumbing — is
-**57 unique crates**, and the direct dependencies are **10**.
+**64 unique crates**, and the direct dependencies are **11**.
 
 ## The direct dependencies, each with its job
 
@@ -35,7 +35,8 @@ resolve graph — the shipped binary plus its build plumbing — is
 | `clap` 4 | CLI | The seven verbs' argument parsing. The CLI surface only — it never touches the render or the input path. |
 | `nix` 0.31 | syscalls | The audited API surface: signal, poll, user, fs — the feature list is exactly the used gates (a narrower nix than most CLIs pull). |
 | `libc` 0.2 | syscalls | The raw BPF syscalls (`src/ebpf/bpf_syscall.rs`) where aya's typed API cannot reach, plus the memfd/mmap/poll calls in the overlay. |
-| `blake3` 1 | integrity | The config seal, the setup ledger's fingerprints, the release self-hash. `default-features = false` with `std`+`pure`: no C, no asm — the supply-chain surface the tree refuses. |
+| `sha2` 0.11 | integrity | The tree's ONE SHA-256 (RustCrypto, pure Rust, no build script): the config seal (`src/settings/settings_hash.rs`) and, from night-critical-estate-2, the release identity lane's digest of the running executable. The owner's standard: no digest implemented by hand where a standard library provides it. |
+| `blake3` 1 | integrity (retiring) | The config seal, the setup ledger's fingerprints, the release self-hash. `default-features = false` with `std`+`pure`: no C, no asm — the supply-chain surface the tree refuses. |
 | `wayland-client` 0.31 | GUI wire | The Wayland connection, event queue, proxy dispatch. Protocol only — zero widgets, zero drawing. |
 | `wayland-protocols` 0.32 | GUI wire | The standard protocol definitions (xdg, the seat, the output). |
 | `wayland-scanner` 0.31 | GUI wire | Compile-time codegen: turns protocol XML into Rust bindings. Its `quick-xml` pull parses PROTOCOLS at build time, never at runtime. |
@@ -96,7 +97,7 @@ over every tracked lock.
   shaped per-mode, no decoration, no window management. No
   mainstream toolkit serves that shape as a first-class citizen —
   the raw protocol is the short path.
-- **The audit surface stays small.** 57 crates, no FFI beyond the
+- **The audit surface stays small.** 64 crates, no FFI beyond the
   Wayland socket and the kernel calls, no serde, no image parsers
   — a graph a reviewer can hold in their head. That is a security
   posture, not an aesthetic.

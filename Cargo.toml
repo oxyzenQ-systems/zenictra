@@ -182,6 +182,14 @@ nix = { version = "0.31", features = ["signal", "poll", "user", "fs"] }
 # contract refuses). Pure-Rust blake3 is still fast at this scale
 # (~0.5 GB/s class).
 blake3 = { version = "1", default-features = false, features = ["std", "pure"] }
+# night-critical-estate-2: the tree's ONE SHA-256 — the standard RustCrypto
+# implementation of FIPS 180-4. The settings seal hashes through it
+# (src/settings/settings_hash.rs), and the release identity lane hashes
+# the running executable with the same core. The owner's standard is
+# explicit: no digest is implemented by hand where a standard library
+# provides it, so the hand-rolled compression function that lived in
+# the settings module is retired. Pure Rust, no C, no build script.
+sha2 = "0.11"
 # The raw BPF syscalls in src/ebpf/bpf_syscall.rs — the one place the
 # typed API surface of aya cannot reach (the fentry link pin lane).
 libc = "0.2"
