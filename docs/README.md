@@ -94,6 +94,15 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-critical-estate-2.md](audit-night-critical-estate-2.md) (2027-01-02) — the
+    provenance redesign against the oQs engineering standard: the
+    inventory of the masked identity layers, the FNV fingerprints,
+    the BLAKE3 anchors, the build-time GPG engine, and the
+    three-digest sidecars, each judged real or gimmick; the
+    replacement — plain runtime identity, one structured owner mark
+    in an allocated ELF section, SHA-256 everywhere, the signed-tag
+    gate and the artifact attestation in the release pipeline; the
+    commit-trailer gate proven live
   - [audit-night-latenight-1.md](audit-night-latenight-1.md) (2027-01-02) — sudo attach +
     zenictra on: the grant is the attach's own work, the
     udev/systemd plumbing retired (the hand-over unit's parse-time
