@@ -49,6 +49,8 @@ pub(crate) struct SigFacts {
     pub binary_sha256: Result<String, String>,
     /// D4: the embedded tap object's integrity verdict.
     pub tap_object: TapObjectVerdict,
+    /// The compiler story (rustc, eBPF rustc, bpf-linker).
+    pub toolchain: crate::info::build::Toolchain,
     /// The host's attestation log summary.
     pub log: LogSummary,
     /// Whether the mark is intact (the exit law's input).
@@ -70,6 +72,7 @@ pub(crate) fn collect_facts() -> SigFacts {
         fields,
         binary_sha256,
         tap_object: crate::ebpf::attest::tap_object_verdict(),
+        toolchain: crate::info::build::Toolchain::current(),
         log: log::summarize(log_path),
         intact,
     }

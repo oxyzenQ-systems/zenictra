@@ -79,9 +79,14 @@ fn version_body() -> String {
 /// file-backed pin.
 fn version_body_with(executable_digest: Result<String, String>) -> String {
     use crate::info::{build, identity};
+    let toolchain = build::Toolchain::current();
+    let [[compiler, ebpf_rustc, bpf_linker]] = [toolchain.values()];
     format!(
         "Build: {}\n\
          Commit: {}\n\
+         Compiler: {compiler}\n\
+         eBPF rustc: {ebpf_rustc}\n\
+         bpf-linker: {bpf_linker}\n\
          Build-time: {}\n\
          Author: {}\n\
          Publisher: {}\n\

@@ -150,6 +150,11 @@ pub(super) fn stage_source_built(manifest_dir: &Path) {
     // object from the nested source crate — the doctor's Build row
     // names the lane the binary actually rode.
     println!("cargo:rustc-env=ZENICTRA_EBPF_LANE=source-built");
+    // The toolchain stamps (night-critical-estate-14): the dated
+    // nightly the nested build ran under and the bpf-linker the
+    // pre-flight just verified on PATH — the compiler story of the
+    // embedded object, bound into the binary's build metadata.
+    stamp_toolchain(&ebpf_toolchain(), BPF_LINKER_VERSION);
 }
 
 /// The registry lane: stage the maintainer-built object from
@@ -248,6 +253,47 @@ pub(super) fn stage_prebuilt(manifest_dir: &Path) {
     // the lane the binary actually rode, the parity gate's pins
     // having verified the bytes above.
     println!("cargo:rustc-env=ZENICTRA_EBPF_LANE=prebuilt-staged");
+    // The toolchain stamps, from the manifest's own pins: the
+    // maintainer built the embedded object under exactly this
+    // nightly and this bpf-linker, and the parity gate holds the
+    // pins equal to the source tree's on every push.
+    let toolchain = manifest_pin(&manifest_text, "toolchain").unwrap_or_else(|| {
+        panic!(
+            "{} carries no toolchain pin — the prebuilt lane's provenance is broken; \
+             regenerate it: ./scripts/dev/regenerate-ebpf-prebuilt.sh",
+            manifest.display()
+        )
+    });
+    let linker = manifest_pin(&manifest_text, "bpf_linker").unwrap_or_else(|| {
+        panic!(
+            "{} carries no bpf_linker pin — the prebuilt lane's provenance is broken; \
+             regenerate it: ./scripts/dev/regenerate-ebpf-prebuilt.sh",
+            manifest.display()
+        )
+    });
+    stamp_toolchain(&toolchain, &linker);
+}
+
+/// A top-level `key = "value"` pin of the prebuilt manifest
+/// (night-critical-estate-14): the toolchain and bpf-linker pins
+/// sit above the first table header; `None` when the key is absent.
+fn manifest_pin(manifest_text: &str, key: &str) -> Option<String> {
+    let prefix = format!("{key} = ");
+    manifest_text.lines().find_map(|line| {
+        line.trim()
+            .strip_prefix(&prefix)
+            .map(|rest| rest.trim().trim_matches('"').to_string())
+    })
+}
+
+/// Bind the eBPF toolchain into the binary's build metadata
+/// (night-critical-estate-14): the dated nightly channel and the
+/// bpf-linker version the embedded object was built with — stamped
+/// by both lanes, so `-V` and `sig` state them as compile-time
+/// truth, never a runtime probe.
+fn stamp_toolchain(toolchain: &str, bpf_linker: &str) {
+    println!("cargo:rustc-env=ZENICTRA_EBPF_TOOLCHAIN={toolchain}");
+    println!("cargo:rustc-env=ZENICTRA_BPF_LINKER_VERSION={bpf_linker}");
 }
 
 /// The shared tail of both lanes: validate the object's ELF

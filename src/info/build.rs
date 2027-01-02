@@ -182,6 +182,62 @@ pub(crate) fn ebpf_lane() -> &'static str {
     option_env!("ZENICTRA_EBPF_LANE").unwrap_or("unstamped")
 }
 
+/// The eBPF Rust toolchain the embedded object was built under
+/// (night-critical-estate-14): the dated nightly channel — the
+/// project's exact version identity for the BPF side, read by the
+/// source lane off `ebpf/rust-toolchain.toml` and by the registry
+/// lane off the prebuilt manifest's pin. `None` only for a build
+/// outside this tree's build script; no rustc is ever invoked at
+/// runtime.
+pub(crate) fn ebpf_rustc_toolchain() -> Option<&'static str> {
+    option_env!("ZENICTRA_EBPF_TOOLCHAIN").filter(|s| !s.is_empty())
+}
+
+/// The bpf-linker version the embedded object was linked with
+/// (night-critical-estate-14): the pin the source lane's pre-flight
+/// verified on PATH, or the prebuilt manifest's — the same number.
+pub(crate) fn bpf_linker_version() -> Option<&'static str> {
+    option_env!("ZENICTRA_BPF_LINKER_VERSION").filter(|s| !s.is_empty())
+}
+
+/// The compiler story of one binary (night-critical-estate-14): the
+/// rustc that compiled the userspace binary, and — where the build
+/// stamped them — the eBPF Rust toolchain and the bpf-linker the
+/// embedded object was built with. Three rows, one fact each; the
+/// identity surfaces render them in this order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Toolchain {
+    /// The userspace rustc ("rustc 1.101.0 (...)").
+    pub rustc: &'static str,
+    /// The eBPF dated nightly channel.
+    pub ebpf_rustc: Option<&'static str>,
+    /// The bpf-linker version.
+    pub bpf_linker: Option<&'static str>,
+}
+
+impl Toolchain {
+    /// This binary's toolchain, from the compile-time stamps.
+    #[must_use]
+    pub(crate) fn current() -> Self {
+        Self {
+            rustc: rustc_version(),
+            ebpf_rustc: ebpf_rustc_toolchain(),
+            bpf_linker: bpf_linker_version(),
+        }
+    }
+
+    /// The three rows' values, in order; a stamp the build did not
+    /// carry renders as "unknown", never as a guess.
+    #[must_use]
+    pub(crate) fn values(&self) -> [&str; 3] {
+        [
+            self.rustc,
+            self.ebpf_rustc.unwrap_or("unknown"),
+            self.bpf_linker.unwrap_or("unknown"),
+        ]
+    }
+}
+
 #[cfg(test)]
 #[path = "../../test/info/build_tests.rs"]
 mod tests;

@@ -25,6 +25,11 @@ fn fixture_seal() -> crate::ebpf::attest::log::AdmissionSeal {
 /// fixed digest, and a log with one sealed record.
 fn fixture_facts() -> SigFacts {
     SigFacts {
+        toolchain: crate::info::build::Toolchain {
+            rustc: "rustc 1.101.0 (4fe83d837 2026-12-22)",
+            ebpf_rustc: Some("nightly-2026-09-18"),
+            bpf_linker: Some("0.11.1"),
+        },
         mark_word: "EMBEDDED",
         fields: Some(crate::info::mark::MarkFields::canonical(
             "local-linux-amd64-musl".into(),
@@ -62,6 +67,9 @@ fn report_shape_is_stable() {
         "Build:       local-linux-amd64-musl",
         "Commit:      0123456",
         "Target:      x86_64-unknown-linux-musl",
+        "Compiler:     rustc 1.101.0 (4fe83d837 2026-12-22)\n",
+        "eBPF rustc:   nightly-2026-09-18\n",
+        "bpf-linker:   0.11.1\n",
         "Binary SHA-256:",
         digest.as_str(),
         &format!(

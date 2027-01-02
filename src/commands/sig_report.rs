@@ -51,6 +51,12 @@ pub(crate) fn render(facts: &SigFacts) -> String {
         text.push_str(&format!("Commit:      {}\n", f.commit));
         text.push_str(&format!("Target:      {}\n", f.target));
         text.push_str(&format!("Source:      {}\n", f.repository));
+        let [[compiler, ebpf_rustc, bpf_linker]] = [facts.toolchain.values()];
+        text.push_str(&format!(
+            "Compiler:     {compiler}\n\
+             eBPF rustc:   {ebpf_rustc}\n\
+             bpf-linker:   {bpf_linker}\n"
+        ));
     } else {
         text.push_str("             the record's fields cannot be read — see the state above\n");
     }
