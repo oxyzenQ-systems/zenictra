@@ -7121,7 +7121,7 @@ green, zero skips — tap lifecycle, injected letters (median latency
   scripts, packaging, or CI-only push skips both lanes entirely,
   and the owner's wait for the common push drops from the SAT tail
   (24-34 minutes) to the other lanes' own minutes (measured: every
-  other workflow ≤ ~6 minutes). The other lanes were measured and
+  other workflow at most about 6 minutes). The other lanes were measured and
   left as they are: the e2e matrix already runs nine parallel
   micro-VM legs (~4.4 minutes each), supermassive ~5.3, proof ~3.6,
   cross-arch ~3, reproducible ~1.7.
