@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
 import time
 
@@ -37,6 +38,7 @@ from pr_click import battery as click_battery  # noqa: E402
 from pr_edit import battery as edit_battery  # noqa: E402
 from pr_pristine import battery as pristine_battery  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
+from pr_tap import _run  # noqa: E402
 from pr_tap import battery as tap_battery  # noqa: E402
 from pr_window import battery as window_battery  # noqa: E402
 
@@ -108,8 +110,28 @@ def main() -> int:
             "/dev/uinput present",
             "yes" if os.path.exists("/dev/uinput") else "no",
         )
+        # The proof seat's stage: sway (headless) and grim (the pixel
+        # rows' screenshot tool) — environment facts, so the seat
+        # batteries' named refusals are never a surprise.
+        ledger.info(
+            "sway present (the proof seat)",
+            "yes" if shutil.which("sway") else "no (the seat batteries refuse: pacman -S sway)",
+        )
+        ledger.info(
+            "grim present (the pixel rows)",
+            "yes" if shutil.which("grim") else "no (the pixel rows refuse: pacman -S grim)",
+        )
 
     sway_conf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sway.conf")
+    # The battery family's own contract: it starts from a CLEAR plane
+    # (a left-over tap from an interrupted run would turn the first
+    # row — the fresh plant — into the idempotent answer). The detach
+    # is idempotent and root runs it by contract.
+    rc, out = _run(binary, ["detach"])
+    ledger.info(
+        "the plane starts clear",
+        "the battery's own detach ran first" if rc == 0 else f"detach rc={rc}: {out[:120]}",
+    )
     tap_battery(ledger, binary, args.user)
     window_battery(ledger, binary, args.user, sway_conf)
     click_battery(ledger, binary, args.user, sway_conf)

@@ -387,6 +387,15 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
                 "install it (pacman -S sway / apt-get install sway) and re-run",
             )
             return
+        # The pixel rows' own pre-flight: grim must exist beside sway
+        # — the proof seat's screenshot tool, named before the wait.
+        if shutil.which("grim") is None:
+            ledger.fail_row(
+                "the headless compositor session comes up",
+                "grim is not installed on this host — the proof seat's screenshot "
+                "tool: install it (pacman -S grim / apt-get install grim) and re-run",
+            )
+            return
         sway_log = open(os.path.join(workdir, "sway.log"), "w+b")
         sway = subprocess.Popen(
             _env_user(handover_user, runtime_dir)

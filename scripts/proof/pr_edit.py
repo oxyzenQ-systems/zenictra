@@ -420,6 +420,23 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         return
 
     sway_log = open(os.path.join(workdir, "sway.log"), "w+b")
+    # The seat's own pre-flights: sway and grim must exist on this
+    # host — the proof seat's environment facts, named before the
+    # wait and the pixel rows.
+    if shutil.which("sway") is None:
+        ledger.fail_row(
+            "the edit battery's compositor session comes up",
+            "sway is not installed on this host — the proof seat's compositor: "
+            "install it (pacman -S sway / apt-get install sway) and re-run",
+        )
+        return
+    if shutil.which("grim") is None:
+        ledger.fail_row(
+            "the edit battery's compositor session comes up",
+            "grim is not installed on this host — the proof seat's screenshot tool: "
+            "install it (pacman -S grim / apt-get install grim) and re-run",
+        )
+        return
     sway = subprocess.Popen(
         _env_user(handover_user, runtime_dir)
         + ["WLR_BACKENDS=headless", "WLR_LIBINPUT_NO_DEVICES=1", "sway", "-c", sway_conf],

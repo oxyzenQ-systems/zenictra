@@ -451,6 +451,15 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             )
             return
 
+        # The seat's own pre-flight: sway must exist on this host —
+        # the proof seat's environment fact, named before the wait.
+        if shutil.which("sway") is None:
+            ledger.fail_row(
+                "the click battery's compositor session comes up",
+                "sway is not installed on this host — the proof seat's compositor: "
+                "install it (pacman -S sway / apt-get install sway) and re-run",
+            )
+            return
         sway_log = open(os.path.join(workdir, "sway.log"), "w+b")
         sway = subprocess.Popen(
             _env_user(handover_user, runtime_dir)

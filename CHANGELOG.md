@@ -7141,6 +7141,17 @@ green, zero skips — tap lifecycle, injected letters (median latency
   removed as redundant; the systemd/udev/uinput sections were
   re-read against the night-latenight-1 state and carry no stale
   recipe.
+- The battery family starts from a CLEAR plane (the run's own
+  idempotent detach runs first, ledger-noted): a tap left attached
+  by an interrupted earlier run no longer turns the fresh-plant row
+  into the idempotent answer (the owner's live report).
+- The proof seat's stage facts surface up front: sway and grim
+  presence ride the environment-facts block, and every seat battery
+  pre-flights its own tools (sway everywhere, grim wherever pixel
+  rows live) — a missing tool is a named refusal with the install
+  command, seconds after start, never a twenty-second socket wait
+  followed by a guess (the owner's live report: sway missing, then
+  grim missing after the install).
 
 ### night-latenight-2 (2027-01-02) — the 2027 master logo: the owner's third pick, the round-corner form, the evidence regenerated
 
