@@ -32,6 +32,9 @@ fn fixture_facts() -> SigFacts {
             "x86_64-unknown-linux-musl".into(),
         )),
         binary_sha256: Ok("ab".repeat(32)),
+        tap_object: crate::ebpf::attest::TapObjectVerdict::Intact {
+            sha256: "cd".repeat(32),
+        },
         log: crate::ebpf::attest::log::LogSummary {
             records: 1,
             last_seal: Ok(Some(fixture_seal())),
@@ -61,6 +64,10 @@ fn report_shape_is_stable() {
         "Target:      x86_64-unknown-linux-musl",
         "Binary SHA-256:",
         digest.as_str(),
+        &format!(
+            "D4 eBPF-object-integrity  PASS — zenictra-tap SHA-256 {}",
+            "cd".repeat(32)
+        ),
         "gh attestation verify ./zenictra-v",
         "--repo oxyzenQ-systems/zenictra",
         "--signer-workflow .github/workflows/release.yml",
@@ -104,6 +111,33 @@ fn unavailable_facts_render_as_named_absences() {
     assert!(text.contains("Owner Mark:  UNREADABLE"));
     assert!(text.contains("the record's fields cannot be read"));
     assert!(!text.contains("Author:"));
+}
+
+/// The D4 row's failing shapes: a mismatch names the embedded digest
+/// and the build's stamp; an unstamped build names the gap. Neither
+/// carries the PASS word.
+#[test]
+fn the_d4_row_names_a_mismatch_and_a_missing_stamp() {
+    let with = |tap_object| SigFacts {
+        tap_object,
+        ..fixture_facts()
+    };
+    let mismatch = sig_report::render(&with(crate::ebpf::attest::TapObjectVerdict::Mismatch {
+        embedded: "ab".repeat(32),
+        stamped: "cd".repeat(32),
+    }));
+    assert!(mismatch.contains(&format!(
+        "D4 eBPF-object-integrity  FAIL — zenictra-tap SHA-256 {}, the build stamped {}",
+        "ab".repeat(32),
+        "cd".repeat(32)
+    )));
+    assert!(!mismatch.contains("D4 eBPF-object-integrity  PASS"));
+
+    let unstamped = sig_report::render(&with(crate::ebpf::attest::TapObjectVerdict::Unstamped {
+        embedded: "ab".repeat(32),
+    }));
+    assert!(unstamped.contains("the build stamped no digest"));
+    assert!(!unstamped.contains("D4 eBPF-object-integrity  PASS"));
 }
 
 /// The log line's honest shapes: absent, a record with a seal, a
@@ -168,6 +202,7 @@ fn the_facts_of_this_binary_are_intact() {
     assert_eq!(f.commit, crate::info::build::build_hash());
     let hex = facts.binary_sha256.expect("the test image hashes");
     assert_eq!(hex.len(), 64);
+    assert!(facts.tap_object.passes(), "{:?}", facts.tap_object);
     assert!(
         hex.bytes()
             .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())

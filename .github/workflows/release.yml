@@ -497,37 +497,36 @@ jobs:
                  echo "canonical identity (see the reader's output above)"; exit 1; }
           echo "${PLATFORM}: owner mark present in the stripped artifact"
           echo "  (section .oxyzenq.owner, trailing digest OK, canonical identity)"
-          # The sig ladder's verdict gate (night-netrunner-Z1): the
-          # ladder runs over the artifact's OWN provenance — D0-D4 are
-          # artifact bytes (identity, layers, anchor, self-hash, tap
-          # object) and MUST pass on any pristine build; the D5
-          # commit-signature row reports the BUILD's verified verdict,
-          # so the verdict class tracks whether the release commit
-          # carries the maintainer's GPG signature:
-          #   AUTHENTIC (6/6) — signed-commit builds (the zylaxion
-          #     estate's steady state; the owner signs the release
-          #     commits on the key-holding host);
-          #   UNSIGNED (5/6) — the honest missing-link class
-          #     (night-dragon-fly-1): every integrity depth verifies,
-          #     the provenance chain stops at an unbound commit —
-          #     a fact the report states, never hides.
-          # TAMPERED — any integrity depth refused, a foreign signer,
-          #   or a failed cryptographic check: the release DIES here.
-          # The captured form (sig exits 1 on the unsigned class;
-          # pipefail would turn that exit into a failure before the
-          # grep) reads the report text and gates on the CLASS, the
-          # same string the test tree pins (test/commands/sig_tests.rs).
+          # D4 — the embedded eBPF object's integrity (restored at
+          # night-critical-estate-13, SHA-256): the sig report's D4
+          # row must read PASS on the shipped binary — the embedded
+          # object bytes, re-hashed in-process, equal the digest the
+          # build stamped over the bytes it staged. `sig` exits 1
+          # when the row does not pass (the block above already
+          # refused that); the captured form keeps the report
+          # readable on a refusal.
           SIG_REPORT="$("${BIN}" sig || true)"
-          if ! printf '%s' "${SIG_REPORT}" | grep -Fq "SIGNATURE: AUTHENTIC (6/6 depths verified)" \
-             && ! printf '%s' "${SIG_REPORT}" | grep -Fq "SIGNATURE: UNSIGNED (5/6 depths verified)"; then
-            MSG="the sig ladder verdict is neither AUTHENTIC (6/6)"
-            MSG="${MSG} nor the honest UNSIGNED (5/6) class — TAMPERED or malformed:"
-            echo "::error::${MSG}"
+          D4_ROW='^D4 eBPF-object-integrity  PASS — zenictra-tap SHA-256 [0-9a-f]{64}$'
+          if ! printf '%s\n' "${SIG_REPORT}" | grep -Eq "${D4_ROW}"; then
+            echo "::error::the sig report carries no D4 PASS row for the embedded eBPF"
+            echo "object"
             printf '%s\n' "${SIG_REPORT}"
             exit 1
           fi
-          printf '%s\n' "${SIG_REPORT}" | grep -F "verdict: SIGNATURE:"
-          echo "${PLATFORM}: sig ladder verdict verified (D0-D4 integrity depths all pass)"
+          # The independent cross-check: the digest the binary reports
+          # for its EMBEDDED object equals the prebuilt manifest's
+          # SHA-256 pin — the staged object the parity gate proves
+          # equal to the source build on every push, read here with
+          # coreutils' own tools, never through the binary.
+          D4_REPORTED="$(printf '%s\n' "${SIG_REPORT}" | awk '/^D4 eBPF-object-integrity / { print $NF; exit }')"
+          D4_PINNED="$(awk -F' = "' '/^sha256 = / { print $2; exit }' ebpf-prebuilt/manifest.toml)"
+          if [ -z "${D4_PINNED}" ] || [ "${D4_REPORTED}" != "${D4_PINNED}" ]; then
+            echo "::error::D4 mismatch - the binary reports ${D4_REPORTED:-no digest} for its embedded object,"
+            echo "the prebuilt manifest pins ${D4_PINNED:-nothing} (regenerate the lane: scripts/dev/regenerate-ebpf-prebuilt.sh)"
+            exit 1
+          fi
+          echo "${PLATFORM}: D4 verified (the embedded object hashes to its build stamp"
+          echo "  and to the prebuilt manifest pin)"
 
       - name: Prepare release artifact
         run: |

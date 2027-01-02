@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 // attest_tests.rs — the ebpf/attest core's pins (the Pattern C test
-// tree), re-cut at night-critical-estate-2: the tap object's SHA-256
-// is the one value the module answers, and it is pinned against the
-// sha2 crate over the very bytes the loader embeds.
+// tree), re-cut at night-critical-estate-2 and extended at -13: the
+// tap object's SHA-256 is pinned against the sha2 crate over the
+// very bytes the loader embeds, and D4 — the embedded object against
+// its build stamp — passes only on a match.
 
 use super::*;
 
@@ -33,4 +34,50 @@ fn the_tap_object_digest_hashes_the_embedded_bytes() {
         .collect();
     assert_eq!(tap_object_sha256_hex(), expected);
     assert_eq!(tap_object_sha256_hex(), tap_object_sha256_hex());
+}
+
+/// The D4 judge passes on a match and on nothing else: a mismatch
+/// names both digests, and a missing stamp is a failure that names
+/// the gap — never a pass.
+#[test]
+fn the_d4_judge_passes_only_on_a_match() {
+    let digest = "ab".repeat(32);
+    assert_eq!(
+        judge_tap_object(&digest, Some(&digest)),
+        TapObjectVerdict::Intact {
+            sha256: digest.clone()
+        }
+    );
+    let other = "cd".repeat(32);
+    assert_eq!(
+        judge_tap_object(&digest, Some(&other)),
+        TapObjectVerdict::Mismatch {
+            embedded: digest.clone(),
+            stamped: other.clone()
+        }
+    );
+    assert_eq!(
+        judge_tap_object(&digest, None),
+        TapObjectVerdict::Unstamped {
+            embedded: digest.clone()
+        }
+    );
+    assert!(judge_tap_object(&digest, Some(&digest)).passes());
+    assert!(!judge_tap_object(&digest, Some(&other)).passes());
+    assert!(!judge_tap_object(&digest, None).passes());
+}
+
+/// D4 of THIS binary, collected for real: the embedded tap object
+/// hashes to the digest the build stamped over the bytes it staged
+/// — the same digest the fingerprint function answers. Pure (the
+/// bytes are in memory), so it runs under Miri too.
+#[test]
+fn the_embedded_tap_object_matches_its_build_stamp() {
+    let verdict = tap_object_verdict();
+    assert!(verdict.passes(), "{verdict:?}");
+    let TapObjectVerdict::Intact { sha256 } = verdict else {
+        unreachable!("checked above")
+    };
+    assert_eq!(sha256, tap_object_sha256_hex());
+    assert_eq!(sha256.len(), 64);
 }

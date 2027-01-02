@@ -7,6 +7,7 @@
 //! exit law, this file speaks them.
 
 use super::SigFacts;
+use crate::ebpf::attest::TapObjectVerdict;
 
 /// The repository the external verification commands name — the
 /// canonical source from the identity module, with the scheme and
@@ -59,6 +60,10 @@ pub(crate) fn render(facts: &SigFacts) -> String {
         Ok(hex) => text.push_str(&format!("             {hex}\n")),
         Err(why) => text.push_str(&format!("             unavailable: {why}\n")),
     }
+    text.push_str(&tap_object_line(
+        crate::ebpf::attest::TAP_OBJECT_NAME,
+        &facts.tap_object,
+    ));
     text.push('\n');
     text.push_str(
         "Embedded identity is attribution, not proof of authenticity. To verify a\n\
@@ -75,6 +80,27 @@ pub(crate) fn render(facts: &SigFacts) -> String {
     text.push('\n');
     text.push_str(&attest_log_line(facts));
     text
+}
+
+/// D4 — one row per embedded object: the object's name and the
+/// SHA-256 of its embedded bytes, PASS only when that digest equals
+/// the build's stamp. A mismatch names both digests; a binary built
+/// without a stamp names that. The row states a fact about the
+/// bytes in this binary and nothing about who built them.
+pub(crate) fn tap_object_line(name: &str, verdict: &TapObjectVerdict) -> String {
+    match verdict {
+        TapObjectVerdict::Intact { sha256 } => {
+            format!("D4 eBPF-object-integrity  PASS — {name} SHA-256 {sha256}\n")
+        }
+        TapObjectVerdict::Mismatch { embedded, stamped } => format!(
+            "D4 eBPF-object-integrity  FAIL — {name} SHA-256 {embedded}, the build stamped \
+             {stamped}\n"
+        ),
+        TapObjectVerdict::Unstamped { embedded } => format!(
+            "D4 eBPF-object-integrity  FAIL — {name} SHA-256 {embedded}, the build stamped no \
+             digest\n"
+        ),
+    }
 }
 
 /// The host's attestation log summary line — HOST state, not

@@ -263,6 +263,17 @@ fn validate_and_stage(data: &[u8]) {
     let dst = out_dir.join(TAP_STAGED_OBJECT);
     std::fs::write(&dst, data)
         .unwrap_or_else(|e| panic!("failed to stage {} into OUT_DIR: {e}", dst.display()));
+    // D4 (night-critical-estate-13): the staged object's SHA-256,
+    // bound into the binary as the expected digest of exactly the
+    // bytes written above — the crate embeds that file and `sig`
+    // re-hashes the embedded bytes against this stamp. Both lanes
+    // pass through here, so a source build and a registry build
+    // carry the same law. Coreutils-standard SHA-256 (sha2), the
+    // project's one digest.
+    println!(
+        "cargo:rustc-env=ZENICTRA_TAP_OBJECT_SHA256={}",
+        hex32(&sha2::Sha256::digest(data))
+    );
 }
 
 /// The nested-build pre-flight: the pinned toolchain resolvable and

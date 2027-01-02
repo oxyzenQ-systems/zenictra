@@ -14,6 +14,9 @@
 //! - the build facts (label, commit, target) and the running
 //!   executable's SHA-256, computed here and now from
 //!   `/proc/self/exe`;
+//! - D4, the embedded eBPF object's integrity: the embedded bytes
+//!   re-hashed in-process and compared with the digest the build
+//!   stamped over them (one row per embedded object);
 //! - the exact external verification commands for this repository —
 //!   the GitHub CLI attestation check and the published checksum
 //!   manifest — because a binary reading its own metadata proves
@@ -22,13 +25,16 @@
 //!   host recorded, and the kernel seal of the last one) — host
 //!   state, not artifact integrity.
 //!
-//! Exit code: 0 when the owner mark is intact; 1 when it is not
-//! (an unreadable record, or a digest disagreement — the binary's
-//! identity record was not produced intact by this tree's build).
+//! Exit code: 0 when the owner mark is intact AND every D4 row
+//! passes; 1 otherwise (an unreadable record, a digest
+//! disagreement, or an embedded object that does not hash to its
+//! build stamp — the binary was not produced intact by this tree's
+//! build, or was edited after it).
 //! A registry or local build is not penalized: its mark is as
 //! intact as a release build's, and the report never calls a
 //! build TAMPERED for lacking a signature it was never given.
 
+use crate::ebpf::attest::TapObjectVerdict;
 use crate::ebpf::attest::log::{self, LogSummary};
 use crate::info::digest;
 use crate::info::owner::{self, OwnerMarkState};
@@ -41,6 +47,8 @@ pub(crate) struct SigFacts {
     pub fields: Option<crate::info::mark::MarkFields>,
     /// The running executable's SHA-256, or the named failure.
     pub binary_sha256: Result<String, String>,
+    /// D4: the embedded tap object's integrity verdict.
+    pub tap_object: TapObjectVerdict,
     /// The host's attestation log summary.
     pub log: LogSummary,
     /// Whether the mark is intact (the exit law's input).
@@ -48,7 +56,7 @@ pub(crate) struct SigFacts {
 }
 
 /// Collect the facts: the embedded mark, the executable's digest,
-/// and the host's attestation log.
+/// the embedded object's D4 verdict, and the host's attestation log.
 pub(crate) fn collect_facts() -> SigFacts {
     let mark = owner::owner_mark();
     let (mark_word, fields, intact) = match mark {
@@ -61,27 +69,38 @@ pub(crate) fn collect_facts() -> SigFacts {
         mark_word,
         fields,
         binary_sha256,
+        tap_object: crate::ebpf::attest::tap_object_verdict(),
         log: log::summarize(log_path),
         intact,
     }
 }
 
 /// The `zenictra sig` verb: render the identity report and exit 1
-/// when the embedded owner mark is not intact.
+/// when the embedded owner mark is not intact or the D4 row does
+/// not pass.
 pub fn cmd_sig() {
     let facts = collect_facts();
     let text = sig_report::render(&facts);
     crate::output::print_stdout_line(&text);
-    if !facts.intact {
+    if !facts.intact || !facts.tap_object.passes() {
         use std::io::Write;
         let _ = std::io::stdout().flush();
-        crate::output::error(format!(
-            "the embedded owner mark is {} — this binary's identity record was not produced \
-             intact by this tree's build; the bytes in section {} are unreadable or disagree \
-             with their trailing digest",
-            facts.mark_word,
-            crate::info::mark::SECTION,
-        ));
+        crate::output::error(if !facts.intact {
+            format!(
+                "the embedded owner mark is {} — this binary's identity record was not produced \
+                 intact by this tree's build; the bytes in section {} are unreadable or disagree \
+                 with their trailing digest",
+                facts.mark_word,
+                crate::info::mark::SECTION,
+            )
+        } else {
+            format!(
+                "D4 eBPF-object-integrity FAIL — the embedded {} does not hash to the digest the \
+                 build stamped; the binary was edited after it was built, or built outside this \
+                 tree's build script",
+                crate::ebpf::attest::TAP_OBJECT_NAME,
+            )
+        });
         std::process::exit(1);
     }
 }
