@@ -122,7 +122,7 @@ def _alter_acl_as_user(user: str, remove: bool = False) -> int:
          "" if remove else ", blob")
     try:
         proc = subprocess.run(
-            ["sudo", "-u", user, "--", "python3", "-c", code],
+            ["sudo", "-u", user, "--", "python3", "-c", record],
             capture_output=True,
             text=True,
             timeout=30,
