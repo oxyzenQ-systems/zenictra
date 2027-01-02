@@ -89,21 +89,16 @@ detached signature re-cuts at their console.
 
 The evidence system under `IP-EVIDENCE/` is the project's internal
 chronology and integrity record, organized per the standard's
-directory layout and verified under three hash lanes:
+directory layout and verified under one hash lane:
 
-1. **BLAKE3** (256-bit default output) - the project's primary
-   digest, the same lane the release verification and the asset
-   signature registry (`assets/signature-assets.md`) already use.
-2. **SHA-512** - the SHA-2 family's independent verification view.
-3. **SHAKE256** at an explicit 64-byte output - the SHA-3 XOF view,
-   recomputed with the standard's pinned call
-   (`hashlib.shake_256(data).hexdigest(64)`).
+1. **SHA-256** - coreutils' own `sha256sum`, the owner's single
+   standard digest (night-critical-estate-2). The former three-lane
+   set (BLAKE3, SHA-512, SHAKE256) verified the same bytes three
+   ways; one standard digest verifies them once, and a second
+   sidecar format would need an interoperability requirement the
+   project does not have.
 
-Three algorithm families, three design lineages: a change in tooling
-or in one family's standing never orphans the evidence. SHA-256
-remains an optional compatibility digest, generated only when an
-external consumer requires it - it is not part of this system's
-obligations. The two registries pin different bytes by design: the
+The two registries pin different bytes by design: the
 signature sidecars pin the live `assets/` estate, the evidence
 manifests pin the provenance record.
 
@@ -117,11 +112,11 @@ memory.
 ## 6. Enforcement
 
 The freeze is a rule the build enforces, not a sentence in a
-document: gate-keepers section 10 verifies all three lanes and the
+document: gate-keepers section 10 verifies the SHA-256 lane and the
 byte-identity of the frozen master with its active copy on every
-local wholesale run and on every push in CI (the oQs Guard -
-Gate-keepers lane installs the pinned b3sum 1.8.7, sha256-pinned, so
-the evidence seat never sleeps). Any edit to a master or evidence
+local wholesale run and on every push in CI (sha256sum is coreutils,
+so the evidence seat needs no installed tool and never sleeps). Any
+edit to a master or evidence
 byte turns the build red, with the one healing recipe named
 (`scripts/dev/generate-evidence-manifests.sh`, for documented,
 owner-approved identity changes only).
@@ -133,7 +128,7 @@ owner-approved identity changes only).
 3. Production integrity - technically correct asset deployment.
 4. Platform adaptation - different implementation, identical identity.
 5. Archival continuity - historical assets preserved, never destroyed.
-6. Provenance - a verifiable creation history under three hash lanes.
+6. Provenance - a verifiable creation history under one standard hash lane.
 7. Long-term support commitment - no redesign, no replacement.
 
 The owner's declaration, kept in force by everything above: the

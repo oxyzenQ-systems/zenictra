@@ -39,7 +39,7 @@ being edited out of the record.
 | 11 | The release bytes rebuild byte-identically on an independent host | `.github/workflows/reproducible.yml` (two hosts, one cmp) and `scripts/release/repro-build.sh --cold-two-pass` locally |
 | 12 | The proof works on a second architecture | .github/workflows/cross-arch-parity.yml (the whole battery on the arm64 runner) |
 | 13 | Every action pin is a real release commit SHA | `./scripts/gate-keepers.sh` section 9 (the freshness sweep; CI forwards the token for the strict verdict) |
-| 14 | The master identity is owner-contributed, frozen for the project's lifetime, and integrity-pinned under three hash lanes | `./scripts/gate-keepers.sh` section 10 (the BLAKE3, SHA-512, and SHAKE256 lanes over IP-EVIDENCE/ plus the frozen master's byte-identity with the active asset); the live-estate sidecars verify with `b3sum -c assets/signature.b3sum` |
+| 14 | The master identity is owner-contributed, frozen for the project's lifetime, and integrity-pinned under one standard hash lane | `./scripts/gate-keepers.sh` section 10 (the SHA-256 lane over IP-EVIDENCE/ plus the frozen master's byte-identity with the active asset); the live-estate sidecars verify with `sha256sum -c assets/SHA256SUMS` |
 | 15 | A registry install reports its exact source commit on `-V` | `python3 scripts/gates/check-package-vcs.py` after `bash scripts/gates/check-package-size.sh` (the publish lane runs both per tag); the full registry-lane simulation — package, extract, build, `-V` — is recorded in [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md) |
 | 16 | The zero-drop outcome is the construction's own: the ring holds 2730 records in flight (65536 B / 24 B stride), and the 500-key storm's whole demand — 1000 records, even as one instantaneous burst — rides under it | The storm battery's construction row (`sudo scripts/supermassive/supermassive-test.sh --full --binary target/release/zenictra`; the row re-derives the capacity from src/ebpf/ring.rs's own literals) plus the Kani ring-capacity family (the floor law over its two orthogonal whole-space windows, the shipped cell, the record ABI) |
 | 17 | The touch wire is machine-checked: the MT protocol B frames, the tracking-id wheel band, the BTN_TOUCH edge, and the active-touch books over every legal interleaving | `cargo kani` (the touch-frame and touch-books families, .github/workflows/kani.yml; src/ebpf/kani_proofs.rs) — the wheel over its whole reachable state space, the BTN edge over the whole count space, the frames as concrete cells (a heap-Vec walk under any symbolic input outmeasures the cap — measured), the books law as an induction step over arbitrary state and arbitrary legal action |
@@ -137,7 +137,7 @@ being edited out of the record.
 - **The README's rendered look on a given host** — the logo's
   260px seat renders through whatever image pipeline the reader's
   platform carries (GitHub's included); the committed bytes are the
-  contract, and the three lanes in `gate-keepers` section 10 verify
+  contract, and the SHA-256 lane in `gate-keepers` section 10 verifies
   those, not any host's rendering of them.
 - **Chord binds and keys outside the 50-key domain** — `ctrl+1`,
   `ctrl+shift+c`, the F-keys, space and every shifted spelling are

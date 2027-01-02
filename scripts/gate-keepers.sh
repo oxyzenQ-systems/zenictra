@@ -485,23 +485,22 @@ fi
 echo "==> [10/17] evidence hashes (the master identity's integrity lanes)"
 
 # night-art-master-1: the asset-governance standard's enforcement
-# seat (docs/MASTER-ASSET-GOVERNANCE.md). Three independent hash
-# lanes over the IP-EVIDENCE provenance record plus the frozen
-# master's byte-identity with its active copy — one recipe writes
-# the manifests (scripts/dev/generate-evidence-manifests.sh), so a
-# hand-edited manifest or an edited master byte fails here before it
-# can reach main. The skip contract matches the estate's wholesale
-# rule (the zylaxion section-15 shape): b3sum or python3 absent
-# locally warns and skips, the CI seat installs the pinned 1.8.7
-# tool so the lane never sleeps on a push.
-if command -v b3sum >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+# seat (docs/MASTER-ASSET-GOVERNANCE.md). One hash lane - SHA-256,
+# coreutils' own sha256sum, the owner's single standard digest since
+# night-critical-estate-2 - over the IP-EVIDENCE provenance record
+# plus the frozen master's byte-identity with its active copy. One
+# recipe writes the manifest (scripts/dev/generate-evidence-manifests.sh),
+# so a hand-edited manifest or an edited master byte fails here
+# before it can reach main. No tool needs installing: sha256sum is
+# coreutils, so the lane never sleeps.
+if command -v sha256sum >/dev/null 2>&1; then
     if bash scripts/gates/check-evidence-hashes.sh; then
-        ok "[10] evidence hashes: three lanes verify, the frozen master is intact"
+        ok "[10] evidence hashes: the SHA-256 lane verifies, the frozen master is intact"
     else
         section_fail 10 "the evidence hash gate failed — see the findings above"
     fi
 else
-    echo -e "${YELLOW}[gate-keepers]${NC} [10] SKIP: b3sum or python3 not installed — the CI seat installs the pinned 1.8.7 tool so this lane never sleeps on a push (locally: cargo install b3sum)." >&2
+    section_fail 10 "sha256sum is not on PATH — coreutils is a hard prerequisite of the evidence seat"
 fi
 
 # ── [11/17] Release parity (the alias/matrix optimization-tier contract) ────

@@ -32,11 +32,13 @@ The layout:
   order (the prompts-and-decisions seat of the standard).
 - `05-source-files/` - the deterministic conversion recipe that
   documents how the master is produced from the original artwork.
-- `manifests/` - the triple-hash manifests: BLAKE3, SHA-512, and
-  SHAKE256 (64-byte output), one lane per algorithm family. The three
-  manifests exclude each other by design; every other file under
+- `manifests/` - the evidence manifest, `SHA256SUMS`: coreutils'
+  own SHA-256, the owner's single standard digest since
+  night-critical-estate-2 (the former three-lane BLAKE3 / SHA-512 /
+  SHAKE256 set verified the same bytes three ways and is retired).
+  The manifest excludes itself by design; every other file under
   `IP-EVIDENCE/` (nine files since the archive seat's second
-  occupant) is covered by all three.
+  occupant) is covered by it.
 - `timeline.md` - the chronological record, pinned to commits.
 
 Verification is mechanical and does not trust this page: run

@@ -397,7 +397,7 @@ measured crate graph in
 - `IP-EVIDENCE/` — the master identity's provenance record: the
   raw pick, the selected master's byte-identical twin, the human
   record, the decision log, the conversion recipe, and the
-  triple-hash manifests ([IP-EVIDENCE/README.md](IP-EVIDENCE/README.md)).
+  SHA-256 evidence manifest ([IP-EVIDENCE/README.md](IP-EVIDENCE/README.md)).
 
 ## Philosophy
 
