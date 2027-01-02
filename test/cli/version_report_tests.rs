@@ -82,9 +82,9 @@ fn version_report_carries_the_identity_line_contract() {
         position("Owner:"),
         position("Publisher:"),
         position("License:"),
-        position("Copyright (c) "),
         position("Source:"),
         position("Binary SHA-256:"),
+        position("Copyright (c) "),
     ];
     assert!(
         order.windows(2).all(|w| w[0] < w[1]),
@@ -187,9 +187,29 @@ fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
     assert!(version_body_with(fixture_digest()).contains(&line));
 }
 
-/// The Copyright line is the masterclass form — ONE contiguous
-/// literal, no colon after the Copyright word — and is the canonical
-/// identity module's own constant.
+/// The copyright is the ABSOLUTE bottom of the report (the owner's
+/// final micro-correction): the exact masterclass form, the last
+/// output line, nothing after it — and the line is the canonical
+/// identity module's own constant, never a re-typed copy.
+#[test]
+fn copyright_is_the_final_line_of_the_report() {
+    let body = version_body_with(fixture_digest());
+    let last = body.trim_end().lines().last().expect("a line");
+    assert_eq!(last, "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)");
+    assert_eq!(last, COPYRIGHT_LINE);
+    // The printed shape: the print site trims the body's trailing
+    // newline and adds one, so the terminal's last line is the
+    // copyright exactly.
+    let printed = format!(
+        "{}\n{}\n",
+        "header",
+        version_body_with(fixture_digest()).trim_end_matches('\n')
+    );
+    assert!(printed.trim_end().ends_with(COPYRIGHT_LINE));
+}
+
+/// The masterclass form — ONE contiguous literal, no colon after the
+/// Copyright word — and the canonical identity module's own constant.
 #[test]
 fn copyright_line_is_the_masterclass_form() {
     assert_eq!(

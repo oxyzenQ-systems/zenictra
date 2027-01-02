@@ -102,10 +102,13 @@ fn version_body_with(executable_digest: Result<String, String>) -> String {
         body.push_str(&crate::output::row(label, &value));
     }
     body.push_str(&license_line());
-    body.push_str(identity::COPYRIGHT_LINE);
-    body.push('\n');
     body.push_str(&crate::output::row("Source:", identity::REPOSITORY));
     body.push_str(&crate::output::row("Binary SHA-256:", &digest));
+    // The copyright is the ABSOLUTE bottom of the report (the owner's
+    // final micro-correction): the last line, the exact masterclass
+    // form, and nothing may follow it.
+    body.push_str(identity::COPYRIGHT_LINE);
+    body.push('\n');
     body
 }
 
