@@ -167,9 +167,6 @@ fn main() {
         Some(Commands::Off) => crate::commands::off::run(),
         Some(Commands::Detach) => crate::commands::detach::run(),
         Some(Commands::Status) => crate::commands::status::run(),
-        Some(Commands::Setup { check, emit, json }) => {
-            crate::commands::setup::run(check, emit, json)
-        }
         Some(Commands::Sig) => {
             crate::commands::sig::cmd_sig();
             0

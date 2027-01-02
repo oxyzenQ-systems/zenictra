@@ -13,9 +13,7 @@ use super::render_reference;
 #[test]
 fn every_exposed_verb_appears_in_the_reference() {
     let text = render_reference(false);
-    for verb in [
-        "attach", "on", "off", "detach", "status", "setup", "sig", "doctor",
-    ] {
+    for verb in ["attach", "on", "off", "detach", "status", "sig", "doctor"] {
         assert!(
             text.contains(&format!("zenictra {verb}")),
             "the reference must name every verb — '{verb}' is missing:\n{text}"
@@ -117,11 +115,10 @@ fn the_verb_blocks_ride_the_four_space_description_column() {
     // rides the same four-space column inside the block.
     let text = render_reference(false);
     for needle in [
-        "    Plant the kernel tap + the pinned control plane (once per boot).",
-        "    # the privileged plant, once per boot",
+        "    Plant the kernel tap + the pinned control plane, and arm",
+        "    # the one privileged command, once per boot",
         "    sudo zenictra attach",
-        "    # probe this machine's rows",
-        "    zenictra setup --check",
+        "    session (the uinput grant `sudo zenictra attach`",
     ] {
         assert!(text.contains(needle), "the four-space column law:\n{text}");
     }

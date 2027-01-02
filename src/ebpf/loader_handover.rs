@@ -1,37 +1,83 @@
 // SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The attach lane's pin-handover cluster (night-cybercryo-3, the
+//! The attach lane's hand-over cluster (night-cybercryo-3, the
 //! 600-LOC split): moved whole from loader.rs — the desktop
 //! recipient's resolution (the invoking sudo user first, then the
 //! first desktop runtime under /run/user), the pin handover itself
 //! (chown to the recipient, the bpffs traversal relax), the
 //! traversability probe, and the lane's plain diagnostic line. One
-//! concern one file: loader.rs attaches, this file hands the pins
-//! to the desktop.
+//! concern one file: loader.rs attaches, this file hands the tap
+//! AND the one permission `on` needs to the desktop.
 //!
 //! The recipient resolves through [`desktop_recipient`]: the invoking
 //! sudo user first (the attach ran under `sudo` — the human who asked
 //! for the tap), then the first desktop runtime directory under
-//! `/run/user/<uid>`, uid >= 1000, the lowest wins — the boot lane,
-//! where a systemd oneshot ran before anyone logged in. With no
-//! recipient at all the pins stay root-owned and nothing is relaxed —
-//! honest about that in the summary.
+//! `/run/user/<uid>`, uid >= 1000, the lowest wins — the lane for a
+//! root shell `sudo` never touched (`su -`). With no recipient at all
+//! the pins stay root-owned and nothing is relaxed — honest about
+//! that in the summary.
+//!
+//! night-latenight-1, the owner's two-command contract: the hand-over
+//! arms the /dev/uinput grant for the SAME recipient in the same run
+//! ([`crate::inject::grant_node`]). The retired design left that
+//! grant to a udev rule, logind's uaccess, a boot oneshot and a login
+//! hand-over unit; now `sudo zenictra attach` is the whole recipe —
+//! the tap, the pins' owner, and the node's grant land together,
+//! verified before the verb returns.
 
 // The pin table (the sibling module): the handover walks ALL_PINS.
 use super::super::pin;
 
-/// The recipient resolves through [`desktop_recipient`]: the invoking
-/// sudo user first (the attach ran under `sudo` — the human who asked
-/// for the tap), then the first desktop runtime directory under
-/// `/run/user/<uid>`, uid >= 1000, the lowest wins — the boot lane,
-/// where a systemd oneshot ran before anyone logged in. With no
-/// recipient at all the pins stay root-owned and nothing is relaxed —
-/// honest about that in the summary.
-pub(super) fn hand_pins_to_desktop_user() -> String {
-    match desktop_recipient() {
-        Ok((entry, lane)) => hand_pins_to(&entry, lane),
-        Err(note) => format!(" ({note})"),
+/// The hand-over's whole job (night-latenight-1): resolve the
+/// desktop recipient once, hand the pins over, and arm the
+/// /dev/uinput grant for that same user. The note rides the attach
+/// summary; the bool says whether the grant holds — a failed arm is
+/// named on stderr and in the note, and the caller turns it into the
+/// verb's exit (the tap stands; `on` will refuse; `sudo zenictra on`
+/// still works).
+pub(super) fn hand_over_to_desktop() -> (String, bool) {
+    let Err(note) = desktop_recipient() else {
+        return hand_over_resolved();
+    };
+    (format!(" ({note})"), true)
+}
+
+/// The resolved half of [`hand_over_to_desktop`]: pins, then grant.
+fn hand_over_resolved() -> (String, bool) {
+    let Ok((entry, lane)) = desktop_recipient() else {
+        unreachable!("the recipient resolved a moment ago")
+    };
+    let mut note = hand_pins_to(&entry, lane);
+    match crate::inject::grant_node::arm(&entry) {
+        Ok(report) => {
+            note.push_str(&format!("; {report}"));
+            (note, true)
+        }
+        Err(e) => {
+            log_line(&format!("uinput grant FAILED: {e}"));
+            note.push_str("; the /dev/uinput grant did NOT land — see the line above");
+            (note, false)
+        }
+    }
+}
+
+/// Detach's grant half (night-latenight-1): revoke the /dev/uinput
+/// grant for the desktop recipient. `None` when this user is not
+/// root (the grant outlives an unprivileged detach — root revokes
+/// it); otherwise the note, a failure included and never masked.
+pub(crate) fn revoke_grant() -> Option<String> {
+    if !super::current_user_is_root() {
+        return None;
+    }
+    let Ok((entry, _lane)) = desktop_recipient() else {
+        return Some(String::from(
+            "uinput grant: no desktop user resolves — nothing to revoke",
+        ));
+    };
+    match crate::inject::grant_node::revoke(&entry) {
+        Ok(report) => Some(report.to_string()),
+        Err(e) => Some(format!("uinput grant NOT revoked: {e}")),
     }
 }
 

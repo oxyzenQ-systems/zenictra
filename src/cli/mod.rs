@@ -257,8 +257,8 @@ pub enum Commands {
     /// Loads the config, raises the layer-shell scene, creates the
     /// virtual pointer and the virtual touchscreen, opens the gate,
     /// and runs the player in the foreground. Needs the Wayland
-    /// session and the `/dev/uinput` write grant (the udev uaccess
-    /// rule — `zenictra setup` prints the recipe).
+    /// session and the `/dev/uinput` grant `sudo zenictra attach`
+    /// arms for your user — no udev rule, no systemd unit.
     ///
     /// night-cybergym-12, the two-modes law (the owner's ask: "separate
     /// the 'zenictra on' clean non-debug mode from 'zenictra on
@@ -288,31 +288,6 @@ pub enum Commands {
     /// Report the tap, the gate, and the player (read-only).
     Status,
 
-    /// Print the setup LEDGER: the canonical udev rule and systemd
-    /// units, embedded with their blake3, the copy-paste commands,
-    /// the read-only contract.
-    ///
-    /// The binary never writes system files: setup prints the
-    /// recipe; you or your packager apply it. `--check` probes this
-    /// machine honestly (exit 0 only when every row is OK);
-    /// `--emit <section>` prints one canonical file verbatim for
-    /// redirection; `--json` is the machine-readable verdict
-    /// surface.
-    Setup {
-        /// Verify this machine against the ledger (read-only probes;
-        /// exit 0 when every verdict is OK, 1 otherwise).
-        #[arg(long)]
-        check: bool,
-        /// Print one canonical section verbatim (pipe it into
-        /// place): udev | attach | handover-path | handover-service |
-        /// systemd | all.
-        #[arg(long, value_name = "SECTION")]
-        emit: Option<String>,
-        /// The machine-readable verdict surface (one JSON object).
-        #[arg(long)]
-        json: bool,
-    },
-
     /// Render the provenance depth-matrix report.
     ///
     /// The six verification depths over the masked signature
@@ -333,8 +308,9 @@ pub enum Commands {
     /// The doctor's own report: the build facts (which exact
     /// artifact am I?), the kernel station (the attach chain's four
     /// probes, re-run read-only), the session station (what `on`
-    /// needs: the Wayland session, the uinput grant), and the tap's
-    /// live state. Exit 1 when any verdict fails, so scripts gate
-    /// on it.
+    /// needs: the Wayland session, the uinput grant), the tap's
+    /// live state, and any retired udev/systemd plumbing a previous
+    /// install left behind. Exit 1 when any verdict fails, so
+    /// scripts gate on it.
     Doctor,
 }

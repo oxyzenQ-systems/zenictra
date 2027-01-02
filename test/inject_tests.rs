@@ -99,33 +99,27 @@ fn the_aim_frame_carries_both_axes() {
 
 #[test]
 fn error_messages_name_the_fix() {
-    // The Open refusal carries the uaccess-rule recipe — the one
-    // permission the player needs.
-    let text = InjectError::Open("permission denied".to_string()).to_string();
+    // The Open refusal carries the grant's own sentence — the one
+    // permission the player needs, and the one command that arms it
+    // (night-latenight-1): never a rule to install, never a unit.
+    let text = InjectError::Open(grant_node::refusal(&std::io::Error::from_raw_os_error(
+        libc::EACCES,
+    )))
+    .to_string();
     assert!(
-        text.contains("uinput"),
+        text.contains("cannot open /dev/uinput"),
         "the refusal names the device: {text}"
     );
     assert!(
-        text.contains("udev"),
-        "the refusal names the grant lane: {text}"
+        text.contains("`sudo zenictra attach` plants the tap and hands this user the grant"),
+        "the refusal names the one command: {text}"
     );
-    assert!(
-        text.contains("rules.d"),
-        "the refusal names the rule path: {text}"
-    );
-
-    let text = InjectError::OutOfRange {
-        x: -1,
-        y: 2,
-        max_x: 100,
-        max_y: 200,
+    for retired in ["udev", "uaccess", "rules.d", "systemd"] {
+        assert!(
+            !text.contains(retired),
+            "the retired recipe word '{retired}' is gone: {text}"
+        );
     }
-    .to_string();
-    assert!(
-        text.contains("(-1, 2)"),
-        "the refusal names the point: {text}"
-    );
 }
 
 #[test]

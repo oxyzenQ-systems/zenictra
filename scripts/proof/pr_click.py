@@ -108,7 +108,7 @@ from pr_inject import (  # noqa: E402
     UinputKeyboard,
 )
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user, plant_settings, safe_workdir  # noqa: E402
+from pr_tap import _probe_as_user, _run, _run_as_user, plant_settings, safe_workdir  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,
@@ -432,17 +432,21 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         )
         os.chmod(runtime_dir, 0o700)
 
-        # The uinput grant: on the owner's desktop this is the
-        # documented `uinput` group membership; on the proof lane the
-        # same access rides the mode bit (root's own grant, named in
-        # the ledger — the player's injector refusal is the honest
-        # alternative and it must not fire here).
-        try:
-            os.chmod("/dev/uinput", 0o666)
-            ledger.info("the uinput grant", "/dev/uinput opened to the player (the CI \
-                        shape of the desktop's udev uaccess rule)")
-        except OSError as exc:
-            ledger.fail_row("the uinput grant", f"chmod /dev/uinput failed: {exc}")
+        # The uinput grant (night-latenight-1): `sudo zenictra
+        # attach` armed it for this user — the player opens the node
+        # through the kernel's own arithmetic. No chmod, no group,
+        # no root: the desktop's exact shape, proven on the CI seat.
+        if _probe_as_user(handover_user, "-r", "-w") == 0:
+            ledger.info(
+                "the uinput grant",
+                "/dev/uinput opens for the player — armed and verified by "
+                "`sudo zenictra attach`",
+            )
+        else:
+            ledger.fail_row(
+                "the uinput grant",
+                "test -r -w /dev/uinput as the player refused — attach did not arm the grant",
+            )
             return
 
         sway_log = open(os.path.join(workdir, "sway.log"), "w+b")

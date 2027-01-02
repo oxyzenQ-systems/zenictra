@@ -96,7 +96,7 @@ from pr_inject import UinputKeyboard  # noqa: E402
 from pr_pointer import SeatPointer, SeatPointerError  # noqa: E402
 from pr_png import diff_region, read_png  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user, safe_workdir, plant_settings  # noqa: E402
+from pr_tap import _probe_as_user, _run, _run_as_user, safe_workdir, plant_settings  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,
@@ -400,14 +400,21 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
     subprocess.run(["chown", "-R", handover_user, workdir], check=True, timeout=15)
     os.chmod(runtime_dir, 0o700)
 
-    try:
-        os.chmod("/dev/uinput", 0o666)
+    # The uinput grant (night-latenight-1): `sudo zenictra
+    # attach` armed it for this user — the player opens the node
+    # through the kernel's own arithmetic. No chmod, no group,
+    # no root: the desktop's exact shape, proven on the CI seat.
+    if _probe_as_user(handover_user, "-r", "-w") == 0:
         ledger.info(
             "the uinput grant",
-            "/dev/uinput opened to the player's injector (the CI shape)",
+            "/dev/uinput opens for the player — armed and verified by "
+            "`sudo zenictra attach`",
         )
-    except OSError as exc:
-        ledger.fail_row("the uinput grant", f"chmod /dev/uinput failed: {exc}")
+    else:
+        ledger.fail_row(
+            "the uinput grant",
+            "test -r -w /dev/uinput as the player refused — attach did not arm the grant",
+        )
         return
 
     sway_log = open(os.path.join(workdir, "sway.log"), "w+b")

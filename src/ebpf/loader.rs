@@ -190,12 +190,24 @@ impl core::fmt::Display for AttachError {
 
 impl std::error::Error for AttachError {}
 
+/// What a successful attach reports: the summary the CLI prints
+/// verbatim, and whether the /dev/uinput grant holds for the desktop
+/// user. `grant_ok == false` means the tap stands but `zenictra on`
+/// will refuse — the verb exits 1 so a script notices.
+#[derive(Debug, Clone)]
+pub struct AttachOutcome {
+    /// The summary line(s), printed as they are.
+    pub summary: String,
+    /// The grant landed and was verified by a real open as the user.
+    pub grant_ok: bool,
+}
+
 /// Attach the tap: the privileged one-shot.
 ///
 /// Returns a human-readable summary the CLI prints verbatim; every
 /// failure is a classified [`AttachError`] and never leaves a partial
 /// pin set.
-pub fn attach() -> Result<String, AttachError> {
+pub fn attach() -> Result<AttachOutcome, AttachError> {
     // 1. Idempotence outranks the gate: a complete pin set IS a
     //    working tap. A transient probe hiccup must never tear down
     //    what already works. The second attach is a success shape;
@@ -205,28 +217,24 @@ pub fn attach() -> Result<String, AttachError> {
     //    `sudo zenictra attach` after login hands them over without
     //    the detach cycle).
     //
-    //    night-caffeine-3, the owner's reboot report: the same root
-    //    lane now heals the uinput ACL too — the reboot case (the
-    //    node born before the session, uaccess landing for nobody)
-    //    is exactly the shape the owner's `sudo zenictra attach`
-    //    already answers, so the trigger runs here instead of
-    //    waiting for the owner to type the remedy by hand. The
-    //    hand-over and the heal are the early return's two jobs.
+    //    night-latenight-1, the owner's two-command contract: the
+    //    same root lane re-arms the /dev/uinput grant too — the one
+    //    command `sudo zenictra attach` is the whole recipe after a
+    //    reboot, a revoked grant, or a new desktop user. The
+    //    hand-over (pins + grant) is the early return's whole job.
     if pin::all_pins_present() {
-        let ownership = if current_user_is_root() {
-            let healed = crate::mtouch::uaccess::heal_acls();
-            let mut note = hand_pins_to_desktop_user();
-            if let Some(heal_note) = healed {
-                note.push_str(&format!("; {heal_note}"));
-            }
-            note
+        let (ownership, grant_ok) = if current_user_is_root() {
+            hand_over_to_desktop()
         } else {
-            String::new()
+            (String::new(), true)
         };
-        return Ok(format!(
-            "tap is already attached — nothing to do (all pins present; `zenictra detach` \
-             removes it){ownership}"
-        ));
+        return Ok(AttachOutcome {
+            summary: format!(
+                "tap is already attached — nothing to do (all pins present; `zenictra detach` \
+                 removes it){ownership}"
+            ),
+            grant_ok,
+        });
     }
 
     // 2. THE SUPPLY-CHAIN ANCHOR GATE (night-netrunner-Z1, the
@@ -325,16 +333,11 @@ pub fn attach() -> Result<String, AttachError> {
     // planted, then return the error. Nothing half-attached.
     match plant(&btf) {
         Ok(seal) => {
-            // 7. Hand the pins to the desktop user so the
-            //    unprivileged player and CLI can open them afterwards.
-            let mut ownership = hand_pins_to_desktop_user();
-            // The uinput ACL heal rides the same root lane
-            // (night-caffeine-3): a fresh attach IS the right moment
-            // for the reboot case's trigger — the node's grant lands
-            // with the pins, one command fewer for the owner.
-            if let Some(heal_note) = crate::mtouch::uaccess::heal_acls() {
-                ownership.push_str(&format!("; {heal_note}"));
-            }
+            // 7. Hand the pins AND the /dev/uinput grant to the
+            //    desktop user (night-latenight-1) so the
+            //    unprivileged player opens both afterwards. The grant
+            //    is verified before this verb returns.
+            let (ownership, grant_ok) = hand_over_to_desktop();
             // 8. THE TRANSPARENCY RECORD (night-netrunner-Z1): what
             //    loaded, when, from which commit, under whose
             //    signature — appended to the local hash-chained
@@ -369,12 +372,15 @@ pub fn attach() -> Result<String, AttachError> {
                     crate::ebpf::attest::log::ATTEST_LOG_PATH
                 ));
             }
-            Ok(format!(
-                "attach: fentry:input_event\ntap attached: program {} ({} bytes), link \
-                 pinned, control plane live (gate: off, player: none){ownership}",
-                pin::PIN_PROG,
-                TAP_ELF.len(),
-            ))
+            Ok(AttachOutcome {
+                summary: format!(
+                    "attach: fentry:input_event\ntap attached: program {} ({} bytes), link \
+                     pinned, control plane live (gate: off, player: none){ownership}",
+                    pin::PIN_PROG,
+                    TAP_ELF.len(),
+                ),
+                grant_ok,
+            })
         }
         Err(e) => {
             let (removed, _) = pin::clear_pins();
@@ -544,7 +550,8 @@ pub use self::probes::{
 #[path = "loader_handover.rs"]
 mod handover;
 
-use self::handover::{hand_pins_to_desktop_user, log_line};
+pub(crate) use self::handover::revoke_grant;
+use self::handover::{hand_over_to_desktop, log_line};
 #[cfg(test)]
 #[path = "../../test/ebpf/loader_tests.rs"]
 mod tests;

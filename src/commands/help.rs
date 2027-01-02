@@ -123,13 +123,15 @@ pub(crate) fn render_reference(color: bool) -> String {
 
     // Commands: — the one verb estate, the sibling's grouping law:
     // the header opens the whole estate, every verb block follows in
-    // its lane order (kernel, player, read, setup).
+    // its lane order (kernel, player, read, diagnostics).
     push(brand("Commands:"));
     push(String::new());
     push(grey("  sudo zenictra attach"));
-    push("    Plant the kernel tap + the pinned control plane (once per boot).".into());
-    push("    The ONE privileged surface; every other verb stays unprivileged.".into());
-    push("    # the privileged plant, once per boot".into());
+    push("    Plant the kernel tap + the pinned control plane, and arm".into());
+    push("    your user's /dev/uinput grant — verified before it returns.".into());
+    push("    The ONE privileged surface: no udev rule, no systemd unit,".into());
+    push("    no reboot; every other verb stays unprivileged.".into());
+    push("    # the one privileged command, once per boot".into());
     push(ok("    sudo zenictra attach"));
     push(String::new());
     push(grey("  zenictra on [-v|--verbose]"));
@@ -158,18 +160,12 @@ pub(crate) fn render_reference(color: bool) -> String {
     push("    including the throttle).".into());
     push(String::new());
 
-    push(grey(
-        "  zenictra setup [--check] [--emit <SECTION>] [--json]",
-    ));
-    push("    The ledger: the canonical udev rule and units, printed".into());
-    push("    with their blake3 — never applied. `--check` probes this".into());
-    push("    machine (exit 0 only when every row is OK).".into());
-    push("    # probe this machine's rows".into());
-    push(ok("    zenictra setup --check"));
-    push(String::new());
     push(grey("  zenictra doctor"));
     push("    System health report: build facts, kernel verdict,".into());
-    push("    session, tap. Exit 1 when any check fails.".into());
+    push("    session (the uinput grant `sudo zenictra attach`".into());
+    push("    arms — no udev rule, no systemd unit), tap, and any".into());
+    push("    retired plumbing left on the machine. Exit 1 when any".into());
+    push("    check fails.".into());
     push(String::new());
     push(grey("  zenictra config-setup-new"));
     push("    Plant a fresh config file (the one sealed zenictra.toml)".into());

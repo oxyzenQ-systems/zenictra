@@ -94,6 +94,13 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-latenight-1.md](audit-night-latenight-1.md) (2027-01-02) — sudo attach +
+    zenictra on: the grant is the attach's own work, the
+    udev/systemd plumbing retired (the hand-over unit's parse-time
+    refusal read from the owner's journal, the three lanes weighed,
+    the ACL codec proven against the kernel's own validator, the
+    real-open verification child, the proof lane walking the real
+    node with no chmod 666)
   - [audit-night-cybermaster-5.md](audit-night-cybermaster-5.md) (2026-12-30) — the oQs-control's
     content follows the owner's sketch (gap lines between groups only,
     the canvas row an indicator alone, MASTER carries the engine tune,

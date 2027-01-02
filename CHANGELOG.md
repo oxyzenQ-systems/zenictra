@@ -7102,6 +7102,39 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-latenight-1 (2027-01-02) — sudo attach + zenictra on: the grant is the attach's own work, the udev/systemd plumbing retired
+
+- The owner's two-command contract, landed: `sudo zenictra attach`
+  plants the tap, hands the pins to the invoking user, AND arms
+  that user's /dev/uinput grant — one ACL entry written through the
+  xattr the kernel stores ACLs in, read back byte-exact, and proven
+  by a real open AS that user in a forked child before the verb
+  returns. `sudo zenictra detach` revokes it. After a reboot the same
+  one command brings both back; nothing else is ever typed.
+- Retired, whole: the udev uaccess rule, the boot oneshot, the
+  login hand-over pair, and the `setup` ledger that printed them.
+  Why, from the owner's own machine: the hand-over unit never ran —
+  systemd refused its `ExecStart` at parse time (`${d##*/}` is a
+  bashism the unit parser reads as an environment name) and the
+  journal looped every twenty seconds — and the grant it stood for
+  hinged on a logind seat CI never had; the proof battery's own
+  words were "the owner's next reboot is that proof". The new
+  proof is the real node: attach arms, `test -r -w` as the user
+  passes, the stored entry stands, the idempotent re-attach
+  re-verifies, detach revokes, the user is refused again — and the
+  chmod 666 every CI lane used to open the node is gone.
+- The grant's exactness law: arming changes exactly one capability
+  (the named uid gains rw); every other ACL entry keeps its
+  effective rights bit for bit. The codec mirrors the kernel's own
+  validator (fs/posix_acl.c), and the kernel's round trip is a
+  test: a valid record is stored byte-exact, a malformed one is
+  refused EINVAL, a cross-uid grant from a mere file owner is
+  refused EINVAL — the grant is root's to give, by construction.
+- `doctor` names any retired plumbing still on a machine (the rule,
+  the units) with its removal recipe; the installer and the
+  uninstaller sweep it. The installer now ends with the tap planted
+  and the grant armed. See docs/audit-night-latenight-1.md.
+
 ### night-cybermaster-7 (2026-12-31) — the a/b/c pad, the build label, the simple bump
 
 - The fresh-install pad is three pointer bubbles keyed `a`, `b`,

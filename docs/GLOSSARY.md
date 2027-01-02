@@ -165,8 +165,10 @@ drifts between docs is a bug.
   control (dryrun-witness.py), and the living ledger
   (WITNESS_TAX_LEDGER.md).
 - **the handover** — the SUDO_USER contract: attach runs as root and
-  leaves the pins readable by the invoking user, so `on`/`off`/
-  `status` run unprivileged.
+  leaves the pins readable by the invoking user AND arms that
+  user's /dev/uinput grant (one ACL entry, verified by a real open
+  as that user), so `on`/`off`/`status` run unprivileged — one
+  command, once per boot (night-latenight-1).
 - **lockdown** — the kernel integrity/confidentiality modes; both
   refuse the tap with the fix named.
 

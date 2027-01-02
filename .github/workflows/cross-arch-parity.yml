@@ -97,7 +97,8 @@ jobs:
           fi
           sudo modprobe uinput 2>/dev/null || true
           test -e /dev/uinput || sudo mknod /dev/uinput c 10 1
-          sudo chmod 666 /dev/uinput
+          # The grant is zenictra's own (night-latenight-1): the proof
+          # battery's `sudo zenictra attach` arms the node for the user.
           echo "arm64 kernel: $(uname -r) (BTF: $(test -e /sys/kernel/btf/vmlinux && echo present || echo ABSENT))"
 
       - name: Restore the eBPF build cache

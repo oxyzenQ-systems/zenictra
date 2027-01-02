@@ -24,6 +24,34 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-latenight-1 (2027-01-02) — the grant is the attach's own work; udev, systemd, and the setup ledger retired
+
+The owner's two-command contract, `sudo zenictra attach` then
+`zenictra on`, made true by construction.
+
+1. **The attach-owned /dev/uinput grant** — one POSIX ACL entry for
+   the invoking user, written through the kernel's own xattr record,
+   read back byte-exact, and proven by a real open AS that user in a
+   forked child (a `setfsuid` from 0 clears the DAC capabilities, so
+   the kernel's arithmetic for exactly that identity decides). The
+   codec mirrors `posix_acl_valid` and carries an exactness law: one
+   capability changes, every other entry keeps its effective rights.
+   Instrument: the codec pins + the real-kernel round trip on a
+   tmpfs file (byte-exact storage, EINVAL on a malformed record and
+   on a cross-uid grant from a file owner) + the proof lane's grant
+   step on the runner's own node (arm, `test -r -w` as the user,
+   getfacl, the idempotent re-attach, the revoke, the refusal).
+2. **The retired plumbing, named and swept** — the uaccess rule, the
+   boot oneshot, the login hand-over pair, and the `setup` ledger are
+   gone from the tree; `doctor` names what a machine still carries
+   with its removal recipe; the installer and the uninstaller sweep
+   it. Instrument: the doctor pins; the installer's and the
+   uninstaller's own `bash -n`; the proof lane no longer chmods the
+   node. The record of WHY is the owner's journal: the hand-over unit
+   was refused by systemd at parse time and looped every twenty
+   seconds, and the uaccess grant hinged on a seat no runner has.
+   See docs/audit-night-latenight-1.md.
+
 ### night-engrave-1 (2027-01-01) — the copyright year names 2027; the exit verbs inside the sub-box
 
 Two asks on the year's first day, each with its instrument.

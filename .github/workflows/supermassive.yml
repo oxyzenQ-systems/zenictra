@@ -111,7 +111,9 @@ jobs:
           # carries it builtin or as a loadable module).
           sudo modprobe uinput 2>/dev/null || true
           test -e /dev/uinput || sudo mknod /dev/uinput c 10 1
-          test -w /dev/uinput || sudo chmod 666 /dev/uinput
+          # The grant is zenictra's own now (night-latenight-1): no chmod
+          # 666 — the harnesses' `sudo zenictra attach` arms the node for
+          # the session user, and their grant rows prove it on this seat.
           echo "uinput surface: $(test -e /dev/uinput && echo present)"
 
       - name: Restore the eBPF build cache

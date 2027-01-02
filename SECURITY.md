@@ -41,9 +41,13 @@ they are security decisions, not conveniences:
 - **Unprivileged verbs are read-mostly.** `on`/`off`/`status` open
   the pinned maps; `attach` hands the pins to the invoking sudo
   user. The player needs no privileges and no group membership:
-  the `/dev/uinput` grant rides the uaccess udev rule (the active
-  seat user, scoped to the session, never `/dev/input`), planted
-  by the installer and removable by the uninstaller.
+  the `/dev/uinput` grant is one ACL entry `sudo zenictra attach`
+  writes for that user on the node itself (read back, then proven
+  by a real open AS that user in a short-lived child; never
+  `/dev/input`), revoked by `sudo zenictra detach` and cleared by
+  the next boot. The kernel refuses a cross-uid grant from a file
+  owner (EINVAL without CAP_FOWNER), so an unprivileged process
+  cannot forge one (night-latenight-1).
 - **No telemetry, no network.** The binary contacts nobody. CI
   fetches toolchains; the product does not.
 

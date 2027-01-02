@@ -11,14 +11,14 @@ use super::render_via_bridge;
 
 #[test]
 fn a_caps_typo_at_subcommand_level_rescues_from_the_pool_the_user_is_in() {
-    // clap's case-SENSITIVE engine is silent on `--CHECK`; the
+    // clap's case-SENSITIVE engine is silent on `--VERBOSE`; the
     // bridge's case-insensitive fallback scores the FAILING
-    // command's pool (setup's own flags, not the root's) and tips
-    // the exact spelling.
-    let rendered = render_via_bridge(&["zenictra", "setup", "--CHECK"]);
+    // command's pool (on's own flags, not the root's) and tips the
+    // exact spelling.
+    let rendered = render_via_bridge(&["zenictra", "on", "--VERBOSE"]);
     assert!(
-        rendered.contains("--check"),
-        "the case-insensitive rescue must tip --check: {rendered}"
+        rendered.contains("--verbose"),
+        "the case-insensitive rescue must tip --verbose: {rendered}"
     );
 }
 
@@ -27,7 +27,7 @@ fn a_root_authority_flag_typed_anywhere_tips_its_exact_surface() {
     // `--HELP` at subcommand position: the authority table wins over
     // any fuzzy score — the user means the help surface, and the tip
     // names the exact top-level spelling.
-    let rendered = render_via_bridge(&["zenictra", "setup", "--HELP"]);
+    let rendered = render_via_bridge(&["zenictra", "on", "--HELP"]);
     assert!(
         rendered.contains("zenictra --help"),
         "the help authority must tip the top-level spelling: {rendered}"
@@ -67,7 +67,7 @@ fn the_footer_appears_exactly_once() {
     // The bridge appends the canonical footer because clap cannot
     // (no ArgAction::Help argument exists) — appended twice, the
     // surface reads like an error dump. Exactly once is the law.
-    let rendered = render_via_bridge(&["zenictra", "setup", "--CHECK"]);
+    let rendered = render_via_bridge(&["zenictra", "on", "--VERBOSE"]);
     assert_eq!(
         rendered
             .matches("For more information, try '--help'.")

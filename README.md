@@ -134,11 +134,11 @@ itself):
   host is refused loud by the installer.
 - **A Wayland compositor with the layer-shell protocol** (KDE is the
   tested seat) — no X11, no legacy systems.
-- **The `/dev/uinput` write grant for your user** — the ONE
-  permission the tool asks of your account (the udev uaccess rule;
-  `zenictra setup` prints the recipe).
-- **Root, once per boot** — `sudo zenictra attach` plants the tap;
-  every other verb runs as the regular user.
+- **Root, once per boot** — `sudo zenictra attach` plants the tap
+  AND arms your user's `/dev/uinput` grant (verified by a real open
+  as that user before the verb returns); every other verb runs as
+  the regular user. No udev rule, no systemd unit, no group
+  membership, no re-login (night-latenight-1).
 
 ### Install from source
 
@@ -208,19 +208,27 @@ tier the release matrix never shipped.
 
 The installer detects the CPU's x86-64 level, readies the eBPF
 source-build prerequisites when missing, builds the matching
-parity-checked shape, and lands the system destinations — the
-binary to `/usr/bin`, the boot oneshot and the login hand-over to
-`/etc/systemd/system`:
+parity-checked shape, lands the binary in `/usr/bin`, and runs the
+one privileged command for you — `sudo zenictra attach` — so the
+tap is planted and your user's `/dev/uinput` grant is armed the
+moment the install ends:
 
     ./scripts/package/install-on-my-machine.sh
+
+Nothing is written to `/etc`: no udev rule, no systemd unit. After
+a reboot the same one command brings both back:
+
+    sudo zenictra attach && zenictra on
 
 ### Uninstall
 
     sudo ./scripts/package/uninstall.sh
 
-`sudo zenictra detach` unpins the kernel side; the uninstaller
-sweeps the binary seats, the units, and the kernel side, and
-preserves the live config by default (`--purge` removes it).
+`sudo zenictra detach` unpins the kernel side and revokes the
+grant; the uninstaller sweeps the binary seats, the kernel side,
+and the retired udev/systemd plumbing a pre-v81 install may still
+carry, and preserves the live config by default (`--purge` removes
+it).
 
 ## Safety Features
 
@@ -245,12 +253,13 @@ The locked decisions every milestone builds against:
   link table is the C runtime alone — `linux-vdso`, `libgcc_s`,
   `libm`, `libc`, `ld-linux`; no `libX11`, no `xcb`, no
   `libwayland` (the protocol is a raw socket + shm the tree speaks
-  itself), and no `fork`/daemonize/dbus call exists anywhere in
-  `src/` (the `setup` verb may PLANT systemd unit files for the
-  boot-attach lane — it never enables or starts them;
-  `daemon-reload` is the owner's). The player is one foreground
-  process per session; between it and the kernel sits nothing,
-  because nothing exists.
+  itself), and no daemonize/dbus call and no systemd unit exists
+  anywhere in the tree. The ONE `fork` in `src/` is the grant's
+  verification child (night-latenight-1): inside `attach` it takes
+  the desktop user's identity, opens `/dev/uinput` the way `on`
+  will, and `_exit`s — a process that lives for microseconds, never
+  a daemon. The player is one foreground process per session;
+  between it and the kernel sits nothing, because nothing exists.
 - No serde anywhere first-party (the dependency law): the estate
   serializes nothing, so the family is banned from the root resolve
   by name (deny.toml) and reachability-guarded in every lock
@@ -296,8 +305,9 @@ The locked decisions every milestone builds against:
   BTN_LEFT (the ydotool shape — the only aiming that works on
   Wayland, where no client learns where the pointer is) carrying
   the ring pass-through replays and the arrow keys. Writing
-  `/dev/uinput` needs the `uinput` group:
-  the ONE permission `on` asks of the owner's account.
+  `/dev/uinput` needs root — the grant `sudo zenictra attach` arms
+  for your user (one ACL entry, verified by a real open as that
+  user) is the ONE permission `on` rides.
 
 ## Architecture
 
@@ -447,7 +457,7 @@ smallness that keeps the whole source auditable in one sitting.
 
 | Refusal | The fence's reason |
 |---------|--------------------|
-| No root beyond the documented surface (`attach`/`detach`, once per boot) | The privilege matrix is the project contract; every other verb runs as the regular user, and the hand-over hands the pins to your account. |
+| No root beyond the documented surface (`attach`/`detach`, once per boot) | The privilege matrix is the project contract; every other verb runs as the regular user, and the hand-over hands the pins AND the `/dev/uinput` grant to your account. |
 | No silent state — every refusal, verdict, and failure names itself in text | A quiet failure is an unverified failure; the attach chain names the first failing probe, and the battery publishes what it cannot prove. |
 
 Cross-platform demand? The owner's answer is fixed: **"pay me or I
@@ -489,17 +499,18 @@ verdict including the disclosed throttle:
 
     zenictra --check-update # the latest upstream GitHub release, one per hour
 
-Setup, without the installer (night-frontier-Z8, the read-only
-ledger): a machine can be planted from the binary alone — the
-canonical udev rule and the three systemd units ride the binary
-itself, printed with their blake3 fingerprints and the copy-paste
-commands. The binary never writes /etc, never runs sudo, never
-enables a unit:
+Setup, without the installer: there is nothing to set up beyond
+the one privileged command (night-latenight-1 retired the udev
+rule, the systemd units, and the `setup` ledger that printed them
+— a machine can be planted from the binary alone):
 
-    zenictra setup          # the ledger: the recipe, the hashes, the commands
-    zenictra setup --check  # honest verdicts on this machine (exit 0 only when every row is OK)
-    zenictra setup --emit udev | sudo tee /etc/udev/rules.d/60-zenictra-uinput.rules
-    zenictra setup --json  # the machine-readable verdict surface (packagers, CI)
+    sudo zenictra attach    # the tap + your user's /dev/uinput grant, verified
+    zenictra doctor         # the machine's honest verdicts (exit 0 when ready)
+
+The binary never writes /etc and never enables a unit: the grant
+is one ACL entry on `/dev/uinput`, written, read back, and proven
+by a real open as your user inside `attach` — gone at `detach` or
+at the next boot.
 
 One expectation to carry before checking provenance on a registry
 install: `zenictra sig` there answers TAMPERED, exit 1, by design —
@@ -1124,12 +1135,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   exit path closes the gate and clears the player pid slot,
   including a display-server disconnect. A second `on` while a
   player lives refuses; a stale pid slot is taken over. `on` needs
-  a Wayland session and `/dev/uinput` write access (the udev
-  uaccess rule — `sudo cp scripts/package/60-zenictra-uinput.rules
-  /etc/udev/rules.d/ && sudo udevadm control --reload-rules &&
-  sudo udevadm trigger`, then log out and back in; no group
-  membership, no sudo after that — the installer plants it);
-  both refusals name the fix.
+  a Wayland session and the `/dev/uinput` grant `sudo zenictra
+  attach` arms for your user (an attached tap is only re-granted —
+  the same command after every reboot); both refusals name the fix.
 
 Kernel state is inspectable with stock bpftool: the pin directory
 `/sys/fs/bpf/zenictra/` carries `tap` (program), `tap_link` (link),
@@ -1719,7 +1727,7 @@ from a pitch:
    (night-frontier-Z3).
 2. **The daemonless control plane** — pinned BPF maps as state store,
    attach-once, unprivileged-verb pattern with the sudo-user
-   handover.
+   handover (the pins and the `/dev/uinput` grant, one command).
 3. **The layer-shell floating overlay** — the toolkit-free,
    software-rendered bubble on the Wayland layer-shell protocol
    (empty input region, click-through by construction).

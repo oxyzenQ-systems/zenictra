@@ -25,8 +25,7 @@
 //!
 //! Honest deltas from the zylaxion reference (documented, not
 //! silent): no escape-hatch probe (zenictra's subcommands carry no
-//! free positionals — `setup --emit` takes a typed value with its
-//! own did-you-mean tip in the setup lane), no removed-subcommand
+//! free positionals), no removed-subcommand
 //! rescues (the retired `edit` verb is HISTORY, not a rescue
 //! candidate — suggesting a removed surface would be a lie), and no
 //! hidden-vocabulary rescues (zenictra hides no verb). The ONE
@@ -34,7 +33,7 @@
 //! help` tips the reference surface it means, because the help
 //! subcommand is disabled and the word would otherwise land
 //! tip-less. The flag-pool fallback walks argv to the failing
-//! subcommand so a subcommand-level caps typo (`zenictra setup
+//! subcommand so a subcommand-level caps typo (`zenictra on
 //! --CHECK`) rescues from the pool the user is actually in.
 
 use clap::CommandFactory;
@@ -55,7 +54,7 @@ fn help_footer() -> &'static str {
 /// fuzzy rescue. `--help` is the single-tier help surface (root
 /// only); `--version` is the intercepted brand report. The lookup
 /// lowercases both sides (the rescue is for a typo'd INTENT, and
-/// `--HELP` typed at `zenictra setup` level must reach the same
+/// `--HELP` typed at `zenictra on` level must reach the same
 /// authority `--help` reaches); the fuzzy engine is intent-blind on
 /// these (a bare `v` scores jaro_ci("v", "version") = 0.714 and
 /// clears the bar), this table is not.
@@ -127,7 +126,7 @@ fn failing_command_pool<'a>(
 /// Priority ladder (one tip, never two — the one-tip contract):
 /// 1. clap's own tip stands — never duplicated, never replaced.
 /// 2. the authority tables — a root-only flag typed at subcommand
-///    position in any letter case (`zenictra setup --HELP`) tips the
+///    position in any letter case (`zenictra on --HELP`) tips the
 ///    exact top-level spelling, and the help word typed in the
 ///    subcommand position (`zenictra help`) tips the reference
 ///    surface.

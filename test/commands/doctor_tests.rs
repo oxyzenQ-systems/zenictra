@@ -22,7 +22,7 @@ fn healthy_facts() -> DoctorFacts {
         wayland: WaylandState::Display("wayland-0".to_string()),
         uinput_writable: true,
         uinput_error: None,
-        uaccess: None,
+        retired: Vec::new(),
         tap: TapState::Complete,
     }
 }
@@ -41,8 +41,10 @@ fn refusing_facts() -> DoctorFacts {
         vmlinux_btf: true,
         wayland: WaylandState::Absent,
         uinput_writable: false,
-        uinput_error: Some("ENOENT: No such file or directory".to_string()),
-        uaccess: Some(crate::mtouch::uaccess::UaccessState::RuleMissing),
+        uinput_error: Some(NodeRefusal::Missing(
+            "No such file or directory (os error 2)".to_string(),
+        )),
+        retired: Vec::new(),
         tap: TapState::Absent,
     }
 }
@@ -63,7 +65,7 @@ fn beyond_tested_facts() -> DoctorFacts {
         wayland: WaylandState::Display("wayland-1".to_string()),
         uinput_writable: true,
         uinput_error: None,
-        uaccess: None,
+        retired: Vec::new(),
         tap: TapState::Complete,
     }
 }
@@ -227,8 +229,10 @@ fn a_refusing_host_names_its_fixes_inline_in_the_warnings_block() {
         "the bpffs bullet carries its fix inline (the sibling's shape):\n{text}"
     );
     assert!(
-        text.contains("  ! /dev/uinput is not writable — plant the udev uaccess rule"),
-        "the uinput bullet carries its fix inline:\n{text}"
+        text.contains(
+            "  ! /dev/uinput does not exist — the uinput module is not loaded: sudo modprobe uinput"
+        ),
+        "the missing node names its remedy:\n{text}"
     );
     assert!(
         text.contains("Some checks failed — see above for fixes.\n"),
@@ -319,35 +323,74 @@ fn the_plain_render_carries_no_ansi() {
     );
 }
 
-/// night-caffeine-3, the reboot case: the rule installed, the seat
-/// live, the node's ACL unlanded — the row and the bullet name the
-/// ONE command instead of the generic install ask.
+/// night-latenight-1: the node refuses this user — the row and the
+/// bullet name the ONE command that arms the grant, and the retired
+/// recipes (a rule to install, a unit to enable, a re-login) are
+/// gone from the report.
 #[test]
-fn the_reboot_case_names_the_trigger_command() {
+fn a_refused_node_names_the_one_command_that_arms_the_grant() {
     let mut facts = refusing_facts();
     facts.kernel_release = "6.12.4-arch1-1".to_string();
     facts.floor = FloorOutcome::Met;
     facts.bpffs = true;
     facts.wayland = WaylandState::Display("wayland-0".to_string());
-    facts.uinput_error = Some("Permission denied (os error 13)".to_string());
-    facts.uaccess = Some(crate::mtouch::uaccess::UaccessState::AclPending);
+    facts.uinput_error = Some(NodeRefusal::Denied(
+        "Permission denied (os error 13)".to_string(),
+    ));
     facts.tap = TapState::Complete;
     let (text, ok) = render_report(&facts, false);
     assert!(
         !ok,
-        "an unlanded ACL still refuses the run — the doctor says why"
+        "a refused node still refuses the run — the doctor says why"
     );
     assert!(
-        text.contains(crate::mtouch::uaccess::TRIGGER_REMEDY),
-        "the reboot-case row carries the one-command trigger:\n{text}"
+        text.contains(
+            "run `sudo zenictra attach`: it plants the tap and hands this user the grant"
+        ),
+        "the bullet carries the one command:\n{text}"
     );
     assert!(
-        text.contains("the reboot case"),
-        "the bullet names the reboot case as what this is:\n{text}"
+        text.contains(
+            "/dev/uinput is not writable by this user (Permission denied (os error 13)) — run \
+             `sudo zenictra attach`"
+        ),
+        "the row carries the refusal shape and the command:\n{text}"
+    );
+    for retired in ["uaccess", "zenictra setup", "rules.d", "reboot case"] {
+        assert!(
+            !text.contains(retired),
+            "the retired recipe word '{retired}' is gone from the report:\n{text}"
+        );
+    }
+}
+
+/// night-latenight-1: a machine that still carries the retired
+/// udev/systemd plumbing gets one warning naming the removal recipe
+/// — and the warning never counts against the exit verdict.
+#[test]
+fn the_retired_plumbing_is_named_with_its_removal_recipe() {
+    let mut facts = healthy_facts();
+    facts.retired = vec![
+        "/etc/udev/rules.d/60-zenictra-uinput.rules",
+        "/etc/systemd/system/zenictra-handover.path",
+        "/etc/systemd/system/zenictra-handover.service",
+    ];
+    let (text, ok) = render_report(&facts, false);
+    assert!(
+        ok,
+        "a clean machine with stale files is still ready:\n{text}"
     );
     assert!(
-        !text.contains("plant the udev uaccess rule"),
-        "the installed-rule state never asks to plant the rule again:\n{text}"
+        text.contains("! the retired udev/systemd plumbing is still installed"),
+        "the warning names the stale files:\n{text}"
+    );
+    assert!(
+        text.contains("zenictra-handover.path"),
+        "the warning lists the unit that loops on the owner's machine:\n{text}"
+    );
+    assert!(
+        text.contains("sudo rm -f /etc/udev/rules.d/60-zenictra-uinput.rules"),
+        "the removal recipe is copy-pasteable:\n{text}"
     );
 }
 

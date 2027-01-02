@@ -167,9 +167,12 @@ a swipe. Beside it rides the virtual pointer
 (`zenictra-virtual-pointer`, absolute axes plus BTN_LEFT — the
 ydotool shape) for the ring pass-through replays and the arrow
 keys; the two devices share one grant. Writing
-`/dev/uinput` needs the udev uaccess rule (one permission — the
-`60-zenictra-uinput.rules` grant, named in the README and in the
-injector's own refusal). Verified by: the
+`/dev/uinput` needs root — the ONE permission `on` rides is the
+grant `sudo zenictra attach` arms for your user (one ACL entry on
+the node, read back and proven by a real open AS that user before
+the verb returns; no udev rule, no systemd unit, no re-login —
+night-latenight-1; the injector's own refusal names the command).
+Verified by: the
 click battery, which reads the touchscreen's evdev node back
 (the tap, hold, and multitouch laws, byte for byte).
 

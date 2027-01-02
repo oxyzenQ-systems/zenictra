@@ -122,7 +122,12 @@ _OPEN_CATEGORIES: dict[str, tuple[str, ...]] = {
 # The pinned core per verb. Each name: the product's own contract.
 # attach: bpf (load/link/pin), the pin plane's files, the object
 #   handover's io, the exit lane, plus the loader bring-up every
-#   static-pie binary rides.
+#   static-pie binary rides. night-latenight-1 adds the /dev/uinput
+#   grant's own lane: the ACL record's getxattr/setxattr, and the
+#   verification child — one fork (clone or clone3, the libc's
+#   spelling), the identity ladder (setgroups, setfsgid, setfsuid),
+#   the child's open/close of the node (already core), and wait4.
+#   The child's whole life is those calls and _exit.
 # on: the pin reads (openat), the config seed save (the first-run
 #   plant or the load of the existing), the gate write (bpf map
 #   update through the pinned control map), the signal arm
@@ -133,7 +138,9 @@ _OPEN_CATEGORIES: dict[str, tuple[str, ...]] = {
 #   reads, the exit lane.
 # detach: the pin removals (unlinkat/unlink), bpf (the map
 #   closes ride the fd table, not syscalls — the removals are the
-#   spend), the exit lane.
+#   spend), the exit lane. night-latenight-1 adds the grant's
+#   revoke: the ACL record's getxattr/removexattr and the chmod that
+#   restores the node's group bits (root's detach only).
 _CORE: dict[str, tuple[str, ...]] = {
     "attach": (
         # the loader bring-up (static-pie: no dlopen, but the
@@ -176,6 +183,7 @@ _CORE: dict[str, tuple[str, ...]] = {
         "clock_nanosleep",
         # the cap/permission probes the loader's refusal lanes ride
         "capget", "capset", "prctl",
+        "getxattr", "setxattr", "clone", "clone3", "setgroups", "setfsgid", "setfsuid", "wait4",
     ),
     "on": (
         # the bring-up vocabulary every verb rides (the exec lane,
@@ -249,6 +257,7 @@ _CORE: dict[str, tuple[str, ...]] = {
         "getpid", "gettid", "getuid", "geteuid", "getrandom",
         "clock_gettime", "uname", "ioctl", "rt_sigaction",
         "rt_sigprocmask",
+        "getxattr", "removexattr", "chmod",
     ),
 }
 

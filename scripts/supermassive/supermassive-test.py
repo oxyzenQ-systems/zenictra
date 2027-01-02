@@ -107,7 +107,7 @@ from sm_idle import battery as idle_battery  # noqa: E402
 from sm_journey import battery as journey_battery  # noqa: E402
 from sm_kill import battery as kill_battery  # noqa: E402
 from sm_latency import battery as latency_battery  # noqa: E402
-from pr_tap import plant_settings  # noqa: E402
+from pr_tap import _probe_as_user, plant_settings  # noqa: E402
 from sm_minimal import battery as minimal_battery  # noqa: E402
 from sm_multitouch import battery as multitouch_battery  # noqa: E402
 from sm_repro import battery as repro_battery  # noqa: E402
@@ -340,29 +340,6 @@ def full(binary: str, user: str) -> int:
     # loop; no product line moves.
     clocksource_battery(ledger)
 
-    # The uinput grant (the M2 injection lane's one permission): on
-    # the owner's desktop this is the documented `uinput` group
-    # membership; on the CI seats the same access rides the mode bit
-    # - the proof fleet's own grant shape, named in the ledger. The
-    # runner's workflow step makes the node writable; the micro-VM's
-    # hand-made node is root-only (the init's chmod 600), and every
-    # player spawn died at the injector door (the named refusal)
-    # before the gate banner ever arrived - the first M2 E2E legs'
-    # five red rows.
-    try:
-        os.chmod("/dev/uinput", 0o666)
-        ledger.info(
-            "the uinput grant",
-            "/dev/uinput opened to the session user (the CI shape of the "
-            "desktop's udev uaccess rule)",
-        )
-    except OSError as exc:
-        ledger.fail_row(
-            "the uinput grant",
-            f"the grant failed: {exc} — the injector has no virtual device "
-            "to type on",
-        )
-
     seat = Seat(user)
     seat_up = seat.start()
     if seat_up is None:
@@ -396,6 +373,23 @@ def full(binary: str, user: str) -> int:
     watchdog.start()
     journey_battery(ledger, binary, user)
     _pin_plane_row(ledger, "after the journey")
+
+    # The uinput grant (night-latenight-1): the journey's `sudo
+    # zenictra attach` armed it for the session user — proven by the
+    # kernel's own arithmetic before any player spawns. No chmod, no
+    # group, no root: the desktop's exact shape, on the CI seat.
+    if _probe_as_user(user, "-r", "-w") == 0:
+        ledger.pass_row(
+            "the uinput grant",
+            "/dev/uinput opens for the session user — armed and verified by "
+            "the journey's `sudo zenictra attach`",
+        )
+    else:
+        ledger.fail_row(
+            "the uinput grant",
+            "test -r -w /dev/uinput as the session user refused — the "
+            "journey's attach did not arm the grant",
+        )
 
     # The render battery's planted layout: the journey above just
     # exercised the live seed path (its players planted the default

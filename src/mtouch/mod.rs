@@ -65,14 +65,12 @@
 //!
 //! ## The access contract
 //!
-//! The same `/dev/uinput` node and the same `uinput` group grant the
-//! pointer lane rides (see [`crate::inject`]'s module docs) — one
-//! permission, two devices.
+//! The same `/dev/uinput` node and the same grant the pointer lane
+//! rides — one permission, two devices — armed for the desktop user
+//! by `sudo zenictra attach` (see [`crate::inject`]'s module docs).
 
 use std::cell::Cell;
 use std::os::fd::OwnedFd;
-
-pub(crate) mod uaccess;
 
 use crate::inject::{
     ABS_CNT, EV_ABS, EV_KEY, EV_SYN, UI_SET_ABSBIT, UI_SET_EVBIT, UI_SET_KEYBIT, create_device,
@@ -152,12 +150,10 @@ fn next_slot_band(band: usize) -> Option<usize> {
 impl core::fmt::Display for TouchError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            // The remedy rides the detail: the open's call site names
-            // the TRUE uaccess state (night-caffeine-3 — the reboot
-            // bug) through `uaccess::remedy`, so the one line the
-            // owner reads carries the exact command their state
-            // needs. A bare construction keeps the cause only; the
-            // state-aware recipes are pinned in the uaccess tests.
+            // The remedy rides the detail: the open's call site
+            // shapes it through the grant's refusal sentence, so the
+            // one line the owner reads carries the exact command
+            // their state needs.
             TouchError::Open(detail) => write!(f, "cannot open /dev/uinput: {detail}"),
             TouchError::Setup(detail) => {
                 write!(f, "the virtual touchscreen setup failed: {detail}")
@@ -349,22 +345,11 @@ impl MultiTouch {
             )));
         }
         let fd = open_node().map_err(|e| {
-            // The refusal names its true state (night-caffeine-3): a
-            // permission denial is one of THREE live facts (no rule,
-            // the reboot case's unlanded ACL, no local seat), a
-            // missing node is a module question — each carries its
-            // own one-command remedy, probed without root on the
-            // error path alone (never the happy path, never miri).
-            let detail = match e.kind() {
-                std::io::ErrorKind::PermissionDenied => {
-                    format!("{e} — {}", uaccess::remedy(uaccess::probe()))
-                }
-                std::io::ErrorKind::NotFound => {
-                    format!("{e} — {}", uaccess::MODULE_MISSING_REMEDY)
-                }
-                _ => e.to_string(),
-            };
-            TouchError::Open(detail)
+            // The refusal names its true state (night-latenight-1):
+            // a permission denial is the missing grant — one command
+            // arms it (`sudo zenictra attach`); a missing node is a
+            // module question. The sentences live with the grant.
+            TouchError::Open(crate::inject::grant_node::refusal(&e))
         })?;
         let mut touch = Self {
             fd,

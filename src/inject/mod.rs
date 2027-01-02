@@ -30,11 +30,11 @@
 //!
 //! ## The access contract
 //!
-//! Writing `/dev/uinput` needs the `uinput` group (or root). That is
-//! the ONE permission the player adds to the owner's account — the
-//! tap stays grab-free (`attach` needs root once per boot; `on` runs
-//! unprivileged). The refusal names the fix; nothing is retried
-//! silently.
+//! Writing `/dev/uinput` needs root, and the player is not root. The
+//! ONE permission it needs is the grant `sudo zenictra attach` arms
+//! for the desktop user it hands the pins to ([`grant`] — the codec
+//! and the node lane). No udev rule, no systemd unit: the tap and
+//! the grant land in one command. The refusal names the fix.
 
 use std::os::fd::{AsRawFd as _, FromRawFd as _, OwnedFd};
 
@@ -140,13 +140,8 @@ pub enum InjectError {
 impl core::fmt::Display for InjectError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            InjectError::Open(detail) => write!(
-                f,
-                "cannot open {DEVICE_PATH}: {detail} — install the udev uaccess rule \
-                 (sudo cp scripts/package/60-zenictra-uinput.rules /etc/udev/rules.d/, then \
-                 sudo udevadm control --reload-rules && sudo udevadm trigger) or run `on` \
-                 through sudo"
-            ),
+            // The detail is the grant lane's own refusal sentence.
+            InjectError::Open(detail) => write!(f, "cannot open {DEVICE_PATH}: {detail}"),
             InjectError::Setup(detail) => write!(f, "the virtual pointer setup failed: {detail}"),
             InjectError::Create(detail) => {
                 write!(f, "the kernel refused the virtual pointer: {detail}")
@@ -325,6 +320,11 @@ pub fn encode_event(event_type: u16, code: u16, value: i32) -> [u8; 24] {
     bytes
 }
 
+// The grant lane (night-latenight-1): the pure codec and the node's
+// syscalls, one concern per file.
+pub(crate) mod grant;
+pub(crate) mod grant_node;
+
 // The pacing lane (night-cybercryo-3, the 600-LOC split): the
 // time cluster lives in its own file — the device and the frames
 // stay here, the names re-exported unchanged at every call site.
@@ -371,7 +371,9 @@ impl Injector {
     /// range is the aim domain — a bubble outside it is a config bug
     /// the injector refuses rather than a click the kernel clips.
     pub fn create(max_x: i32, max_y: i32) -> Result<Self, InjectError> {
-        let fd = open_node().map_err(|e| InjectError::Open(e.to_string()))?;
+        // The open's refusal carries the grant's own sentence
+        // (night-latenight-1): the one command that fixes it.
+        let fd = open_node().map_err(|e| InjectError::Open(grant_node::refusal(&e)))?;
         let injector = Self {
             fd,
             max_x,

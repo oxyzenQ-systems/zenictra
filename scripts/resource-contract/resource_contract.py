@@ -25,7 +25,9 @@ law (a player that dies mid-session is a RED row carrying its own
 captured words, never a quiet "too few snapshots" skip; the
 self-exit contract only counts when `off` was delivered to a living
 player). The workflow's install step carries the chaos lane's own
-uinput grant (modprobe / mknod / chmod 666) — the player's virtual
+uinput surface (modprobe / mknod); the GRANT is the product's own
+(night-latenight-1) — `sudo zenictra attach` arms the node for the
+session user, and the player's virtual
 devices are the session's own, and the user must reach the device.
 
   SURFACE — the payload answers, the kernel meets the 6.6 floor, BTF

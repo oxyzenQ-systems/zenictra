@@ -1,24 +1,35 @@
 // SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! `zenictra detach` — remove the pin set: unlink the link first
-//! (that detaches the tap), then the program and the maps, then the
-//! pin directory. Root or the pin owner; idempotent and best-effort
-//! with every outcome classified and reported.
+//! `zenictra detach` — retire what `attach` planted: revoke the
+//! /dev/uinput grant (root; the pins and the grant were armed by one
+//! command and retire by one), then remove the pin set: unlink the
+//! link first (that detaches the tap), then the program and the
+//! maps, then the pin directory. Root or the pin owner; idempotent
+//! and best-effort with every outcome classified and reported.
 
 use crate::ebpf::loader;
 use crate::ebpf::pin;
 
 /// Run the detach verb. Returns the process exit code.
 pub fn run() -> i32 {
-    // 1. The refusal lane: nothing to detach is a success shape
+    // 1. The grant leaves with the tap (night-latenight-1): root
+    //    revokes it here, even when no pin stands — a revoked tap
+    //    with a standing grant is half a detach. An unprivileged pin
+    //    owner can detach but cannot revoke: named, never assumed.
+    let grant_note = loader::revoke_grant();
+
+    // 2. The refusal lane: nothing to detach is a success shape
     //    (idempotent), reported honestly.
     if !pin::any_pin_present() {
+        if let Some(note) = grant_note {
+            println!("{note}");
+        }
         println!("nothing to detach — no pins present (the tap is not attached)");
         return 0;
     }
 
-    // 2. The permission pre-flight: unlink lives on the pin
+    // 3. The permission pre-flight: unlink lives on the pin
     //    directory, rmdir on its parent. Root bypasses DAC entirely.
     if !loader::current_user_is_root()
         && !(pin::pins_removable_by_current_user() && pin::pin_dir_removable_by_current_user())
@@ -30,10 +41,18 @@ pub fn run() -> i32 {
         return 1;
     }
 
-    // 3. The teardown: link first (an interrupted cleanup leaves a
+    // 4. The teardown: link first (an interrupted cleanup leaves a
     //    DETACHED tap), maps and program last, the directory last of
     //    all. Every outcome is classified.
     let (removed, dir_outcome) = pin::clear_pins();
+    if let Some(note) = grant_note {
+        println!("{note}");
+    } else if !loader::current_user_is_root() {
+        println!(
+            "uinput grant: untouched — it outlives an unprivileged detach and the next \
+             reboot clears it (root revokes it now: sudo zenictra detach)"
+        );
+    }
     match dir_outcome {
         pin::PinDirRemoval::Removed | pin::PinDirRemoval::AlreadyAbsent => {
             println!(

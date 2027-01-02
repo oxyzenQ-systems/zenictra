@@ -31,15 +31,16 @@
 //! facts — that behavioral difference is deliberate, not drift, and
 //! the failing tail line names the exit's own reason.
 //!
-//! What the doctor deliberately does NOT do: duplicate the setup
-//! ledger's machine rows (`zenictra setup --check` owns that
-//! verdict, and the doctor says so), invent new probes, or touch
-//! any state — the verb is read-only end to end.
+//! What the doctor deliberately does NOT do: invent probes, or touch
+//! any state — the verb is read-only end to end. Since
+//! night-latenight-1 it is the one machine-facing diagnostic: the
+//! setup ledger it used to defer to retired with the udev/systemd
+//! plumbing it printed.
 
 use crate::ebpf::floor::{self, CeilingVerdict, FloorVerdict};
 use crate::ebpf::loader;
 use crate::ebpf::pin;
-use crate::mtouch::uaccess::{self, UaccessState};
+use crate::inject::grant_node::{self, NODE as UINPUT_NODE, NodeRefusal};
 use crate::output::{field, print_stdout_line};
 
 /// The session-station verdict: what `on` asks of the desktop.
@@ -103,13 +104,12 @@ struct DoctorFacts {
     /// /dev/uinput opens O_RDWR for this user (the real-open
     /// verdict `on` itself rides — night-caffeine-3).
     uinput_writable: bool,
-    /// The errno shape when the uinput probe refused.
-    uinput_error: Option<String>,
-    /// The uaccess state when the node refused (night-caffeine-3: no
-    /// rule, the reboot case's unlanded ACL, or no local seat — each
-    /// row and bullet names its own remedy). None when the node is
-    /// writable or the read rides root's shell.
-    uaccess: Option<UaccessState>,
+    /// The refusal's shape when the uinput probe failed.
+    uinput_error: Option<NodeRefusal>,
+    /// The retired udev/systemd plumbing still installed on this
+    /// machine (night-latenight-1) — dead weight `doctor` names with
+    /// its removal recipe. Empty on a clean machine.
+    retired: Vec<&'static str>,
     /// The tap's live pin state.
     tap: TapState,
 }
@@ -144,24 +144,17 @@ fn collect_facts() -> DoctorFacts {
         (None, Some(_)) => WaylandState::Socket,
         (None, None) => WaylandState::Absent,
     };
-    // The uinput grant's REAL verdict (night-caffeine-3): the
-    // doctor opens the node the way `on` does (O_RDWR, closed at
-    // once) — access(2)'s arithmetic answers the kernel's mode
-    // math, but the reboot case showed the shape it cannot tell
-    // apart: a grant that will hold from one mid-flight. The open
-    // IS the fact `on` rides; the doctor reports the same fact
-    // from the same lane. The errno shape rides beside it, and the
-    // uaccess state machine (the three-state probe) still names
-    // the remedy on refusal.
-    let (uinput_writable, uinput_error) = match crate::mtouch::uaccess::real_open_access() {
+    // The uinput grant's REAL verdict: the doctor opens the node the
+    // way `on` does (O_RDWR, closed at once) — the open IS the fact
+    // `on` rides; the errno shape rides beside it, and the row names
+    // the one command that arms the grant.
+    let (uinput_writable, uinput_error) = match grant_node::probe_open() {
         Ok(()) => (true, None),
         Err(detail) => (false, Some(detail)),
     };
-    let uaccess = if !root && !uinput_writable {
-        Some(uaccess::probe())
-    } else {
-        None
-    };
+    // The retired plumbing, read-only: what a pre-v81 install left
+    // behind is named, never assumed gone.
+    let retired = grant_node::retired_plumbing();
     let tap = if pin::all_pins_present() {
         TapState::Complete
     } else if pin::any_pin_present() {
@@ -179,7 +172,7 @@ fn collect_facts() -> DoctorFacts {
         wayland,
         uinput_writable,
         uinput_error,
-        uaccess,
+        retired,
         tap,
     }
 }
@@ -329,19 +322,26 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
             "root can write every device node — the user's grant is what `on` rides",
         ));
     } else {
-        let mut uinput_row = if facts.uinput_writable {
-            "/dev/uinput opens read-write for this user (the uaccess grant holds — probed by \
-             the real open `on` rides)"
-                .to_string()
-        } else {
-            match &facts.uinput_error {
-                Some(err) => format!("/dev/uinput is not writable by this user ({err})"),
-                None => "/dev/uinput is not writable by this user".to_string(),
+        // The refusal names its shape and its one remedy: the
+        // grant `sudo zenictra attach` arms, or the module.
+        let uinput_row = match &facts.uinput_error {
+            Some(NodeRefusal::Missing(err)) => format!(
+                "{UINPUT_NODE} does not exist ({err}) — the uinput module is not loaded: sudo \
+                 modprobe uinput"
+            ),
+            Some(NodeRefusal::Denied(err)) => format!(
+                "{UINPUT_NODE} is not writable by this user ({err}) — run `sudo zenictra \
+                 attach`: it plants the tap and hands this user the grant"
+            ),
+            Some(NodeRefusal::Other(err)) => {
+                format!("{UINPUT_NODE} refused the open ({err})")
             }
+            None if !facts.uinput_writable => format!("{UINPUT_NODE} is not writable by this user"),
+            None => format!(
+                "{UINPUT_NODE} opens read-write for this user (the grant `sudo zenictra attach` \
+                 armed — probed by the real open `on` rides)"
+            ),
         };
-        if let Some(state) = facts.uaccess {
-            uinput_row.push_str(&format!(" — {}", uaccess::note(state)));
-        }
         out.push_str(&field("uinput:", &uinput_row));
     }
     out.push('\n');
@@ -443,17 +443,24 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
         );
     }
     if !facts.root && !facts.uinput_writable {
-        let bullet = match facts.uaccess {
-            Some(UaccessState::AclPending) => format!(
-                "/dev/uinput is not writable — the reboot case: the rule is installed \
-                 but the session's ACL has not landed; run: {}",
-                uaccess::TRIGGER_REMEDY
+        let bullet = match &facts.uinput_error {
+            Some(NodeRefusal::Missing(_)) => format!(
+                "{UINPUT_NODE} does not exist — the uinput module is not loaded: sudo modprobe \
+                 uinput (or the kernel lacks CONFIG_UINPUT)"
             ),
-            _ => "/dev/uinput is not writable — plant the udev uaccess rule: \
-                  `zenictra setup` prints the recipe, then re-login"
-                .to_string(),
+            _ => format!(
+                "{UINPUT_NODE} is not writable — run `sudo zenictra attach`: it plants the tap \
+                 and hands this user the grant (an attached tap is only re-granted); no udev \
+                 rule, no systemd unit, no re-login"
+            ),
         };
         warnings.push(bullet);
+    }
+    if !facts.retired.is_empty() {
+        warnings.push(grant_node::retired_remedy(
+            &facts.retired,
+            grant_node::systemd_is_pid1(),
+        ));
     }
     if !warnings.is_empty() {
         out.push('\n');

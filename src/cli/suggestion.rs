@@ -4,67 +4,10 @@
 //! CLI suggestion engine — the closest-match core (the zylaxion
 //! `cli/suggestion.rs` lineage, ported in night-masterzen-1).
 //!
-//! Owns the shared edit-distance machinery ([`edit_distance`],
-//! [`closest_value_match`]) and the case-insensitive Jaro flag
-//! matcher ([`jaro_ci`], [`closest_long_flag_ci`]). Presentation
-//! (the canonical `tip:` line format) lives in [`crate::cli::ux`] —
-//! the CLI UX contract module — and the setup lane reuses the value
-//! matcher for the `--emit` section did-you-mean tip (the typo'd
-//! value is unsafe input; the answer is the name the flag accepts).
-
-/// Levenshtein edit distance (shared engine for value suggestions).
-fn edit_distance(a: &str, b: &str) -> usize {
-    let a: Vec<char> = a.chars().collect();
-    let b: Vec<char> = b.chars().collect();
-    let (m, n) = (a.len(), b.len());
-    if m == 0 {
-        return n;
-    }
-    if n == 0 {
-        return m;
-    }
-    let mut prev: Vec<usize> = (0..=n).collect();
-    let mut curr: Vec<usize> = vec![0; n + 1];
-    for i in 1..=m {
-        curr[0] = i;
-        for j in 1..=n {
-            let cost = if a[i - 1] == b[j - 1] { 0 } else { 1 };
-            curr[j] = (prev[j] + 1).min(curr[j - 1] + 1).min(prev[j - 1] + cost);
-        }
-        std::mem::swap(&mut prev, &mut curr);
-    }
-    prev[n]
-}
-
-/// Closest candidate within edit distance 2 (case-insensitive on
-/// BOTH sides), or `None`.
-///
-/// Distance <= 2 catches typos (transposition = distance 2 in plain
-/// Levenshtein, single edit = distance 1) without suggesting
-/// unrelated values. Both sides lowercase before scoring; ties
-/// resolve to the FIRST candidate at the best distance
-/// (deterministic given a stable candidate order), and the ORIGINAL
-/// candidate spelling is returned — the tip quotes the exact name
-/// the flag accepts.
-pub(crate) fn closest_value_match(input: &str, candidates: &[&str]) -> Option<String> {
-    let input_lower = input.trim().to_lowercase();
-    if input_lower.is_empty() {
-        return None;
-    }
-    let mut best: Option<(String, usize)> = None;
-    for candidate in candidates {
-        let dist = edit_distance(&input_lower, &candidate.to_lowercase());
-        if dist > 2 {
-            continue;
-        }
-        match &best {
-            None => best = Some(((*candidate).to_string(), dist)),
-            Some((_, d)) if dist < *d => best = Some(((*candidate).to_string(), dist)),
-            _ => {}
-        }
-    }
-    best.map(|(name, _)| name)
-}
+//! Owns the case-insensitive Jaro flag matcher ([`jaro_ci`],
+//! [`closest_long_flag_ci`]). Presentation (the canonical `tip:`
+//! line format) lives in [`crate::cli::ux`] — the CLI UX contract
+//! module.
 
 /// Jaro similarity (clap's own flag-suggestion metric),
 /// case-insensitive.

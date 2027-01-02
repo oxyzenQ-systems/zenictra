@@ -4,18 +4,22 @@
 # SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 #
 # Fast one-command machine setup (night-infra-1, the zylaxion
-# night-master-2 installer lineage ported): detect the CPU's x86-64
+# night-master-2 installer lineage ported; night-latenight-1, the
+# owner's two-command contract): detect the CPU's x86-64
 # microarchitecture level, build the matching parity-checked
 # release shape through the cargo aliases, install the binary to
-# /usr/bin/, the udev uaccess rule for /dev/uinput to
-# /etc/udev/rules.d/, and the boot oneshot + the login hand-over to
-# /etc/systemd/system/.
+# /usr/bin/, plant the tap, and arm the installer's own user for
+# /dev/uinput — by running `sudo zenictra attach`, the one privileged
+# command the product has. That is the whole install.
 #
-# The udev rule is the ONE permission the daily verbs need
-# (night-independent-4): logind grants the active seat user a write
-# ACL on /dev/uinput (TAG+="uaccess"), scoped to the session - no
-# permanent group membership, no sudo afterward, no /dev/input
-# read access anywhere.
+# There is NO udev rule and NO systemd unit any more. The retired
+# design (a uaccess rule for logind, a boot oneshot, a login
+# hand-over pair) depended on a seat and a timing no headless runner
+# — and, after every reboot, the owner's own desktop — could
+# guarantee; `sudo zenictra attach` writes the same grant itself,
+# verifies it, and re-arms it in one command after every boot. This
+# installer sweeps the retired files off a machine that still
+# carries them (a pre-v81 install).
 #
 # There are no mode flags on purpose. One machine, one posture: the
 # system-wide install. This is the installer (the family keeps one —
@@ -66,38 +70,39 @@ set -euo pipefail
 PROJECT_NAME="zenictra"
 # Two levels up: this script lives at scripts/package/, the checkout
 # root it operates on is the repo root (cargo must find Cargo.toml
-# there, and the systemd units come from assets/).
+# there).
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ATTACH_UNIT_SRC="${REPO_ROOT}/assets/${PROJECT_NAME}-attach.service"
-HANDOVER_PATH_SRC="${REPO_ROOT}/assets/${PROJECT_NAME}-handover.path"
-HANDOVER_SERVICE_SRC="${REPO_ROOT}/assets/${PROJECT_NAME}-handover.service"
-UDEV_RULE_SRC="${REPO_ROOT}/scripts/package/60-${PROJECT_NAME}-uinput.rules"
 BOOTSTRAP="${REPO_ROOT}/scripts/dev/bootstrap-ebpf.sh"
 
+# The retired plumbing a pre-v81 install may still carry
+# (night-latenight-1): swept off by this installer, the same list
+# `zenictra doctor` names.
+RETIRED_FILES=(
+    "/etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules"
+    "/etc/systemd/system/${PROJECT_NAME}-attach.service"
+    "/etc/systemd/system/${PROJECT_NAME}-handover.path"
+    "/etc/systemd/system/${PROJECT_NAME}-handover.service"
+)
+
 usage() {
-    cat <<EOF
+    cat <<USAGE
 Usage: $0
 
 One command, no flags: verify the CPU meets the x86-64-v3 floor,
 ready the eBPF source-build prerequisites when missing, build the
 release shape, and install:
-  binary    -> /usr/bin/${PROJECT_NAME}
-  udev rule -> /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules
-               (TAG+="uaccess": logind grants the active seat user
-               write ACL on /dev/uinput - no group membership,
-               no sudo for the daily verbs)
-  oneshot   -> /etc/systemd/system/${PROJECT_NAME}-attach.service
-               (enabled: plants the kernel-side tap at every boot)
-  hand-over -> /etc/systemd/system/${PROJECT_NAME}-handover.{path,service}
-               (enabled: re-runs the attach at the first desktop login
-               so the boot pins land owned by your user)
+  binary -> /usr/bin/${PROJECT_NAME}
+  tap    -> planted now (sudo ${PROJECT_NAME} attach), and the same
+            command re-plants it after every reboot
+  grant  -> armed now for YOUR user on /dev/uinput (the attach's own
+            job, verified by a real open as you); no udev rule, no
+            systemd unit, no group membership, no re-login
 
 The build runs as the current user; sudo escalates only the install
 steps. The eBPF prerequisites (the dated nightly pin + bpf-linker
 0.11.1) install through scripts/dev/bootstrap-ebpf.sh when missing.
-After the install, \`on\` additionally needs the ONE permission:
-the udev uaccess rule on /dev/uinput, planted by this script.
-EOF
+After the install: ${PROJECT_NAME} on
+USAGE
 }
 
 case "${1:-}" in
@@ -165,18 +170,6 @@ if [[ ! -f Cargo.toml ]]; then
     echo "error: Cargo.toml not found. Run this script from the repo root." >&2
     exit 1
 fi
-if [[ ! -f "${ATTACH_UNIT_SRC}" ]]; then
-    echo "error: required file not found: ${ATTACH_UNIT_SRC}" >&2
-    exit 1
-fi
-if [[ ! -f "${HANDOVER_PATH_SRC}" || ! -f "${HANDOVER_SERVICE_SRC}" ]]; then
-    echo "error: required files not found: ${HANDOVER_PATH_SRC} / ${HANDOVER_SERVICE_SRC}" >&2
-    exit 1
-fi
-if [[ ! -f "${UDEV_RULE_SRC}" ]]; then
-    echo "error: required file not found: ${UDEV_RULE_SRC}" >&2
-    exit 1
-fi
 if ! command -v cargo >/dev/null 2>&1; then
     echo "error: cargo not found on PATH." >&2
     echo "  install the Rust toolchain first (download, inspect, then run):" >&2
@@ -188,7 +181,7 @@ if [[ ! -x "${BOOTSTRAP}" ]]; then
     exit 1
 fi
 
-echo ">> [1/5] eBPF source-build prerequisites (the tap object is built from source)"
+echo ">> [1/4] eBPF source-build prerequisites (the tap object is built from source)"
 if "${BOOTSTRAP}" --check >/dev/null 2>&1; then
     echo "   prerequisites already satisfied (dated nightly pin + bpf-linker 0.11.1)"
 else
@@ -197,13 +190,13 @@ else
     "${BOOTSTRAP}"
 fi
 
-echo ">> [2/6] CPU: ${ARCH}, x86-64 level: ${LEVEL}"
+echo ">> [2/4] CPU: ${ARCH}, x86-64 level: ${LEVEL}"
 BIN=""
 case "${ARCH}:${LEVEL}" in
     x86_64:v4|x86_64:v3)
         # v4 hardware runs the v3 shape (v3 is a capability subset
         # of v4) — and the v3 shape is the ONLY shipping tier.
-        echo ">> [3/6] Building the x86-64-v3 static-musl release shape (cargo pro-linux-amd64-v3-musl --locked)"
+        echo ">> [3/4] Building the x86-64-v3 static-musl release shape (cargo pro-linux-amd64-v3-musl --locked)"
         # The musl std for the shipping target (idempotent — rustup
         # exits 0 when present; the toolchain pin governs the
         # rust-toolchain.toml override). No musl-gcc anywhere: the
@@ -235,7 +228,7 @@ if [[ ! -f "${BIN}" ]]; then
     exit 1
 fi
 
-echo ">> [4/6] Installing the binary to /usr/bin/"
+echo ">> [4/4] Installing the binary to /usr/bin/, planting the tap, arming the grant"
 # Clean any stale user-local binary first so nothing shadows /usr/bin
 # (the cargo install lane lands in ~/.cargo/bin — swept by the
 # uninstaller, never produced here).
@@ -247,61 +240,43 @@ fi
 "${SUDO}" install -Dm755 "${BIN}" "/usr/bin/${PROJECT_NAME}"
 echo "   installed: /usr/bin/${PROJECT_NAME}"
 
-echo ">> [5/6] Installing the udev uaccess rule for /dev/uinput"
-# The one permission the daily verbs need: logind grants the active
-# seat user a write ACL on the node (TAG+="uaccess"). No group
-# membership, no sudo afterward - the rule IS the grant. Reload
-# applies the new rules without a reboot; the trigger wakes only
-# the uinput device so the ACL lands in place, nothing else on the
-# system is re-triggered.
-"${SUDO}" install -Dm644 "${UDEV_RULE_SRC}" \
-    "/etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules"
-if "${SUDO}" modprobe uinput 2>/dev/null; then
-    echo "   kernel module: uinput loaded"
-else
-    echo "   (modprobe skipped - the module may be built in; \`on\` refuses loud if the node never appears)"
-fi
-if [[ -e /sys/class/misc/uinput ]]; then
-    if "${SUDO}" udevadm trigger /sys/class/misc/uinput >/dev/null 2>&1; then
-        echo "   installed: /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules (applied - verify: getfacl /dev/uinput)"
-    else
-        echo "   installed: /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules (the trigger failed - log out and back in for logind to apply the ACL)"
+# The retired plumbing, swept (night-latenight-1): a pre-v81 install
+# left a uaccess rule and three units behind, and the hand-over unit
+# loops in the journal on a live desktop. Disable what systemd
+# knows, remove the files, reload udev when a rule left.
+retired_found=0
+for f in "${RETIRED_FILES[@]}"; do
+    [[ -e "${f}" ]] && retired_found=1
+done
+if [[ ${retired_found} -eq 1 ]]; then
+    echo "   sweeping the retired udev/systemd plumbing (a pre-v81 install left it):"
+    if command -v systemctl >/dev/null 2>&1; then
+        "${SUDO}" systemctl disable --now "${PROJECT_NAME}-handover.path" "${PROJECT_NAME}-attach.service" >/dev/null 2>&1 || true
     fi
-else
-    echo "   installed: /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules (the ACL lands the moment /dev/uinput appears)"
+    for f in "${RETIRED_FILES[@]}"; do
+        if [[ -e "${f}" ]]; then
+            "${SUDO}" rm -f "${f}"
+            echo "   removed: ${f}"
+        fi
+    done
+    if command -v systemctl >/dev/null 2>&1; then
+        "${SUDO}" systemctl daemon-reload || true
+    fi
+    if command -v udevadm >/dev/null 2>&1; then
+        "${SUDO}" udevadm control --reload-rules 2>/dev/null || true
+    fi
 fi
 
-echo ">> [6/6] Installing the boot oneshot + the login hand-over to /etc/systemd/system/"
-# The system oneshot plants the kernel-side tap at every boot (bpffs
-# pins do not survive a reboot). A oneshot, not a daemon: it runs
-# `zenictra attach`, exits, and stays dead.
-"${SUDO}" install -Dm644 "${ATTACH_UNIT_SRC}" \
-    "/etc/systemd/system/${PROJECT_NAME}-attach.service"
-# The login hand-over: the boot oneshot runs before anyone logs in,
-# so its pins are root-owned; the path unit watches /run/user and
-# re-runs `zenictra attach` at the first desktop login, handing the
-# pins to that user.
-"${SUDO}" install -Dm644 "${HANDOVER_SERVICE_SRC}" \
-    "/etc/systemd/system/${PROJECT_NAME}-handover.service"
-"${SUDO}" install -Dm644 "${HANDOVER_PATH_SRC}" \
-    "/etc/systemd/system/${PROJECT_NAME}-handover.path"
-if command -v systemctl >/dev/null 2>&1; then
-    "${SUDO}" systemctl daemon-reload
-    if "${SUDO}" systemctl enable "${PROJECT_NAME}-attach" >/dev/null 2>&1; then
-        echo "   enabled: ${PROJECT_NAME}-attach (plants the tap at every boot)"
-    else
-        echo "   (enable manually: sudo systemctl enable ${PROJECT_NAME}-attach)"
-    fi
-    # --now: the watch fires immediately on a desktop host (a
-    # /run/user entry already exists), so the just-planted or
-    # already-planted pins land owned by this user without a reboot.
-    if "${SUDO}" systemctl enable --now "${PROJECT_NAME}-handover.path" >/dev/null 2>&1; then
-        echo "   enabled: ${PROJECT_NAME}-handover.path (hands the pins over at the first login, and lands the /dev/uinput ACL the reboot leaves pending - night-cafe-2)"
-    else
-        echo "   (enable manually: sudo systemctl enable --now ${PROJECT_NAME}-handover.path)"
-    fi
+# The tap and the grant, by the product's own one privileged command:
+# run through sudo from THIS user's session, so the attach hands the
+# pins and the /dev/uinput grant to the installer's user (sudo sets
+# SUDO_USER). The attach verifies the grant before it returns; a
+# non-zero exit is printed in full and fails the install honestly.
+if "${SUDO}" "${PROJECT_NAME}" attach; then
+    echo "   tap planted, grant armed for $(id -un) — verified by a real open as that user"
 else
-    echo "   (systemd not present; the unit files are installed but not enabled)"
+    echo "error: \`sudo ${PROJECT_NAME} attach\` failed — the binary is installed; see the lines above." >&2
+    exit 1
 fi
 
 echo ">> Done."
@@ -317,15 +292,15 @@ if "${PROJECT_NAME}" status 2>/dev/null | grep -q "player: pid.*running"; then
     echo
 fi
 echo "Next steps:"
-echo "  - Plant the tap now (the oneshot is enabled for future boots):"
-echo "      sudo systemctl start ${PROJECT_NAME}-attach"
-echo "  - Then, as your user — the ONE permission \`on\` asks (planted above):"
-echo "      getfacl /dev/uinput   # the active seat user must show rw-"
+echo "  - As your user — no sudo, no group, no re-login:"
 echo "      ${PROJECT_NAME} on"
+echo "  - After every reboot, the one privileged command again:"
+echo "      sudo ${PROJECT_NAME} attach"
 echo "  - The bubbles live in ~/.config/zenictra/zenictra.toml"
 echo "    (hand-editable; the shape ships in assets/zenictra.toml.example)"
 echo "  - The verdict surface:"
 echo "      ${PROJECT_NAME} status"
+echo "      ${PROJECT_NAME} doctor"
 echo "  - Turn it off:"
 echo "      ${PROJECT_NAME} off"
 echo "  - Uninstall:"

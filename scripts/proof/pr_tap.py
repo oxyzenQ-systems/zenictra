@@ -20,6 +20,8 @@ user).
 from __future__ import annotations
 
 import os
+import pwd
+import shutil
 import tempfile
 import subprocess
 import sys
@@ -67,6 +69,23 @@ def _run_as_user(binary: str, args: list[str], user: str) -> tuple[int, str]:
         return proc.returncode, (proc.stdout + proc.stderr).strip()
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 127, f"{type(exc).__name__}: {exc}"
+
+
+def _probe_as_user(user: str, *flags: str) -> int:
+    """The kernel's permission arithmetic for `user` on /dev/uinput:
+    `test` as that user (access(2) with the user's own ids — an ACL
+    entry is exactly what it answers). Returns the exit code, 127
+    when the probe itself could not run."""
+    try:
+        proc = subprocess.run(
+            ["sudo", "-u", user, "--", "test", *flags, "/dev/uinput"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        return proc.returncode
+    except (OSError, subprocess.TimeoutExpired):
+        return 127
 
 
 def _pins_present() -> list[str]:
@@ -200,131 +219,118 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
                 "the foreign probe could not be planted (bpffs permission shape)",
             )
 
-    with Step(ledger, "the reboot case's heal lane (night-caffeine-4)"):
-        # The owner's report, walked on a REAL udev host: after a
-        # reboot the rule WAS installed but the session's /dev/uinput
-        # ACL had never landed (the node is born before any seat
-        # session exists), and `sudo zenictra attach` answered "tap
-        # is already attached — nothing to do" while the next
-        # unprivileged `on` refused at the injector door. The heal
-        # lane (night-caffeine-3) rides attach's OWN root moments,
-        # firing the one-command udevadm trigger when — and only
-        # when — the three-state probe reads AclPending. This row
-        # reproduces the reboot state and proves the heal fires:
-        # the shipped rule at its canonical home, the seat marker
-        # the probe reads for the root uid the sudo verb runs under
-        # (/run/user/0 — the local-seat fact, created here the way
-        # logind's own session creates it for the desktop user), and
-        # the tap already planted — the idempotent early return,
-        # the exact path the owner's report walked. The runner
-        # shell itself carries no seat (the NoSeat state by design
-        # for the runner user); the ROOT uid's marker is what the
-        # sudo'd verb's probe reads.
-        rule_src = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            "..", "package", "60-zenictra-uinput.rules",
-        )
-        rule_dst = "/etc/udev/rules.d/60-zenictra-uinput.rules"
-        seat_marker = "/run/user/0"
-        rule_was = os.path.isfile(rule_dst)
-        installed = False
-        if not rule_was:
-            try:
-                subprocess.run(
-                    ["cp", rule_src, rule_dst], check=True, timeout=15
-                )
-                subprocess.run(
-                    ["udevadm", "control", "--reload-rules"],
-                    check=True,
-                    timeout=30,
-                )
-                installed = True
-            except (OSError, subprocess.SubprocessError) as exc:
-                ledger.fail_row(
-                    "the reboot state lands on a real udev host",
-                    f"the rule install refused: {exc}",
-                )
-        marker_was = os.path.isdir(seat_marker)
-        made_marker = False
-        if marker_was:
-            ledger.info(
-                "the reboot state lands on a real udev host",
-                f"{rule_dst} and {seat_marker} already stood — the "
-                f"state is live without the row's own hands",
+    with Step(ledger, "the grant lane — sudo attach arms /dev/uinput, detach revokes"):
+        # night-latenight-1, the owner's two-command contract walked
+        # on the REAL node: `sudo zenictra attach` (SUDO_USER = the
+        # handover user) writes that user's ACL entry on /dev/uinput,
+        # reads it back, and proves it with a real open AS that user
+        # — before the verb returns. No udev rule, no logind seat, no
+        # systemd unit: the node's own permission arithmetic is the
+        # whole proof, and the retired chmod 666 never rides here.
+        rc, out = _run(binary, ["attach"], sudo_user=handover_user)
+        armed = "uinput grant:" in out and "holds rw on /dev/uinput" in out
+        if rc == 0 and armed:
+            grant_line = next(
+                line for line in out.splitlines() if "uinput grant:" in line
+            )
+            ledger.pass_row(
+                "attach arms the /dev/uinput grant for the sudo user",
+                grant_line[:120],
             )
         else:
-            try:
-                os.makedirs(seat_marker, exist_ok=True)
-                made_marker = True
-            except OSError as exc:
-                ledger.fail_row(
-                    "the reboot state lands on a real udev host",
-                    f"the seat marker refused: {exc}",
-                )
-        try:
-            # The verb itself: the idempotent attach over the live
-            # tap — the exact invocation the owner ran after the
-            # reboot — must answer "already attached" AND carry the
-            # heal's own note (the lane fired the trigger and the
-            # trigger answered green).
-            rc, out = _run(binary, ["attach"], sudo_user=handover_user)
-            healed = "uinput ACL healed" in out
-            if rc == 0 and "tap is already attached" in out and healed:
-                heal_line = next(
-                    line for line in out.splitlines() if "uinput ACL healed" in line
-                )
-                ledger.pass_row(
-                    "attach heals the reboot case's unlanded ACL",
-                    f"the idempotent early return carried the heal: "
-                    f"{heal_line[:90]}",
-                )
-            else:
-                ledger.fail_row(
-                    "attach heals the reboot case's unlanded ACL",
-                    f"rc={rc}, healed={healed}: {out[:240]}",
-                )
-            # The heal's own command, standalone: the trigger the
-            # lane runs must exit green on the real udev host — the
-            # same one-command remedy the diagnosis prints.
-            trigger = subprocess.run(
-                [
-                    "udevadm", "trigger", "--subsystem-match=misc",
-                    "--sysname-match=uinput",
-                ],
+            ledger.fail_row(
+                "attach arms the /dev/uinput grant for the sudo user",
+                f"rc={rc}, armed={armed}: {out[:240]}",
+            )
+        # The kernel's own verdict for that identity: the node opens
+        # read-write AS the user — no mode bit, no group, no root.
+        opened = _probe_as_user(handover_user, "-r", "-w")
+        if opened == 0:
+            ledger.pass_row(
+                "the granted user opens /dev/uinput (the kernel's arithmetic)",
+                "test -r -w as the user: exit 0",
+            )
+        else:
+            ledger.fail_row(
+                "the granted user opens /dev/uinput (the kernel's arithmetic)",
+                f"test -r -w as the user exited {opened}",
+            )
+        # The stored entry, read through the system's own tool when
+        # the runner carries one: user:<name>:rw-.
+        getfacl = shutil.which("getfacl")
+        if getfacl:
+            shown = subprocess.run(
+                [getfacl, "/dev/uinput"],
                 capture_output=True,
                 text=True,
                 timeout=30,
             )
-            if trigger.returncode == 0:
+            uid = pwd.getpwnam(handover_user).pw_uid
+            if f"user:{handover_user}:rw-" in shown.stdout \
+                    or f"user:{uid}:rw-" in shown.stdout:
                 ledger.pass_row(
-                    "the heal's udevadm trigger runs green on real udev",
-                    "exit 0 — the one-command remedy the diagnosis names",
+                    "the stored ACL names the user",
+                    "getfacl /dev/uinput carries the rw entry",
                 )
             else:
                 ledger.fail_row(
-                    "the heal's udevadm trigger runs green on real udev",
-                    f"exit {trigger.returncode}: "
-                    f"{(trigger.stdout + trigger.stderr)[:160]}",
+                    "the stored ACL names the user",
+                    shown.stdout[:200],
                 )
-        finally:
-            # The host restored: the runner's own grant shape (the
-            # mode bit the click battery names) stays the battery's
-            # contract — the rule and the marker leave with the row.
-            if made_marker:
-                try:
-                    os.rmdir(seat_marker)
-                except OSError:
-                    pass
-            if installed:
-                try:
-                    os.remove(rule_dst)
-                    subprocess.run(
-                        ["udevadm", "control", "--reload-rules"],
-                        timeout=30,
-                        capture_output=True,
-                    )
-                except (OSError, subprocess.SubprocessError):
-                    pass
+        else:
+            ledger.skip_row(
+                "the stored ACL names the user",
+                "getfacl is not installed on this runner",
+            )
+        # Idempotence: the second attach finds the entry standing and
+        # re-verifies it — the after-reboot command is the same one.
+        rc, out = _run(binary, ["attach"], sudo_user=handover_user)
+        if rc == 0 and "already armed" in out and "re-verified" in out:
+            ledger.pass_row(
+                "the idempotent attach re-verifies the standing grant",
+                "already armed — re-verified by a real open as that user",
+            )
+        else:
+            ledger.fail_row(
+                "the idempotent attach re-verifies the standing grant",
+                f"rc={rc}: {out[:240]}",
+            )
+        # Revoke: root's detach takes the entry away again.
+        rc, out = _run(binary, ["detach"], sudo_user=handover_user)
+        if rc == 0 and "uinput grant: revoked for" in out:
+            ledger.pass_row(
+                "detach revokes the grant",
+                "the pins and the grant retire by one command",
+            )
+        else:
+            ledger.fail_row(
+                "detach revokes the grant",
+                f"rc={rc}: {out[:240]}",
+            )
+        denied = _probe_as_user(handover_user, "-w")
+        if denied != 0:
+            ledger.pass_row(
+                "the revoked user can no longer write the node",
+                "test -w as the user: refused",
+            )
+        else:
+            ledger.fail_row(
+                "the revoked user can no longer write the node",
+                "test -w as the user still exits 0",
+            )
+        # The tap again, for the batteries that follow: one command
+        # re-arms both.
+        rc, out = _run(binary, ["attach"], sudo_user=handover_user)
+        if rc == 0 and "holds rw on /dev/uinput" in out:
+            ledger.pass_row(
+                "attach re-arms the tap and the grant together",
+                "tap attached + the grant verified",
+            )
+        else:
+            ledger.fail_row(
+                "attach re-arms the tap and the grant together",
+                f"rc={rc}: {out[:240]}",
+            )
 
     with Step(ledger, "unprivileged read-back — the handover's whole point"):
         rc, out = _run_as_user(binary, ["status"], handover_user)

@@ -184,19 +184,21 @@ fn the_device_name_rides_the_kernel_char_width() {
 
 #[test]
 fn error_messages_name_the_fix() {
-    // A bare Open construction carries the cause only (night-
-    // caffeine-3: the remedy moved to the open's call site, where
-    // the TRUE uaccess state is probed — the state-aware recipes are
-    // pinned in test/mtouch/uaccess_tests.rs). The refusal itself
-    // still names the device.
-    let text = TouchError::Open("permission denied".to_string()).to_string();
+    // The Open detail is the grant lane's own refusal sentence,
+    // shaped at the open's call site (night-latenight-1 — pinned in
+    // test/inject/grant_node_tests.rs); the refusal itself still
+    // names the device and carries the sentence verbatim.
+    let text = TouchError::Open(crate::inject::grant_node::refusal(
+        &std::io::Error::from_raw_os_error(libc::EACCES),
+    ))
+    .to_string();
     assert!(
-        text.contains("uinput"),
+        text.contains("cannot open /dev/uinput"),
         "the refusal names the device: {text}"
     );
     assert!(
-        text.contains("permission denied"),
-        "the refusal carries its cause verbatim: {text}"
+        text.contains("Permission denied (os error 13) — this user holds no grant"),
+        "the refusal carries the grant's sentence verbatim: {text}"
     );
 
     let text = TouchError::Setup("zero slots".to_string()).to_string();

@@ -12,7 +12,6 @@ pub mod help;
 pub mod off;
 pub mod on;
 pub mod player;
-pub mod setup;
 pub mod sig;
 pub mod status;
 pub mod terminal;
