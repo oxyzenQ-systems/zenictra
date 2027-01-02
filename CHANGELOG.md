@@ -7168,6 +7168,19 @@ green, zero skips — tap lifecycle, injected letters (median latency
   after pulling (the command is spelled in
   `assets/signature-assets.md`). See
   `IP-EVIDENCE/timeline.md`'s 2027-01-02 row.
+- The owner's signature landed the same day (`cbc5513`, 18:46 WIB,
+  the exact-subkey `825D1B98FC8233A21FDF33266CB3A1E31A796990!`
+  spelling) and verifies Good against the repository's pinned key
+  alone — the fourth evidence lane is whole again: the three
+  sidecar lanes pin the bytes, the `.asc` binds the owner to them.
+- The OpenTimestamps receipt over `BRAND_ORIGIN.md` is
+  Bitcoin-confirmed (the owner's upgrade, the attestations at
+  blocks 980667–980676) and pins the declaration's ORIGINAL
+  2026-12-18 committed state; the record's own paragraph now spells
+  the verify-against-history command, and the year-edit sidecar
+  `BRAND_ORIGIN.md.sha256sum` is regenerated over the current
+  bytes (the one stale reference night-engrave-1 left behind,
+  caught by the receipt's own mismatch).
 
 ### night-latenight-1 (2027-01-02) — sudo attach + zenictra on: the grant is the attach's own work, the udev/systemd plumbing retired
 

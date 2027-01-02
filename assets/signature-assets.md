@@ -94,7 +94,7 @@ python3 -c "import hashlib,sys; bad=[p for l in open('assets/signature.shake256'
 | zenictra-theme-codename-storm.png | 68,252 | `52217ee52bfb42136b16d71af3ef8ac25d114f364a94d635cf7490369f37fdf2` |
 | zenictra-original-logo-2027.png | 1,200,757 | `a88b4d45650cd1f8f8bc3483501457c421adc6c4e8b8dc67c6c7dbeba502f504` |
 
-## the logo's detached signature (pending: assets/zenictra-original-logo-2027.png.asc)
+## the logo's detached signature (assets/zenictra-original-logo-2027.png.asc)
 
 The master logo carries a fourth evidence lane the sidecar set does
 not and cannot own: a detached OpenPGP signature made by the owner's
@@ -146,14 +146,19 @@ new bytes (a signature over a superseded master is not evidence for
 the new one), and the owner re-cuts the signature at their own
 console after pulling —
 
-    gpg --local-user 825D1B98FC8233A21FDF33266CB3A1E31A796990 \
+    gpg --local-user 825D1B98FC8233A21FDF33266CB3A1E31A796990! \
         --armor --detach-sign --output \
         assets/zenictra-original-logo-2027.png.asc \
         assets/zenictra-original-logo-2027.png
 
-— and commits it under their signing lane. Until that commit lands,
-the three sidecar lanes carry the whole pinned-bytes proof; the
-fourth lane resumes the day the fresh `.asc` arrives.
+— and committed it under their signing lane (`cbc5513`, 2027-01-02
+18:46 WIB, EDDSA over the 2027 master's exact bytes). Verified
+against this repository's pinned key alone: Good signature, the
+SIGN-LOCAL subkey `825D1B98FC8233A21FDF33266CB3A1E31A796990` (the
+`!` spelling pins the exact subkey), primary `42A3 798A 67CA A831
+A6B3 A926 9877 FF11 4331 17A3`. The fourth lane is whole again: the
+three sidecar lanes pin the bytes, the `.asc` binds the owner to
+them.
 
 When an asset legitimately changes, refresh the matching row in the
 same commit that replaces the file, and regenerate all three sidecar

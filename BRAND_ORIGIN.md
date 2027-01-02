@@ -68,12 +68,25 @@ treatment of the Marks it declares is governed by
 
 A cryptographic timestamp of this file (the OpenTimestamps receipt,
 `BRAND_ORIGIN.md.ots`) rides beside this record: the receipt is
-committed at the Pending state and upgraded by the owner
-(`ots upgrade` once the Bitcoin attestation lands — `ots verify`
-answers the verdict). A GPG-signed tag over the declaration remains
-an owner action by design: the working session's commit carries the
-DCO trailer, and the owner's signature is the act that binds the
-record to the maintainer key.
+committed at the Pending state and upgraded by the owner (`ots
+upgrade` once the Bitcoin attestation lands — `ots verify` answers
+the verdict). The receipt pins the DECLARATION'S ORIGINAL COMMITTED
+STATE — the 2026-12-18 record at commit `43ba232` (sha256
+`14ef675d03e480e3c7681e41ae5891fe92ecbc4260491195c5ddc6eb18278c0a`),
+Bitcoin-confirmed by the owner's upgrade (2027-01-02, the
+attestations at blocks 980667–980676). This file's later dated edits
+(the copyright year and every edit after the declaration) ride the
+git history as the canonical chronology, so `ots verify` against the
+WORKING file answers "does not match original" by design — the
+receipt's verdict is green against the state it timestamps:
+
+    git show 43ba232:BRAND_ORIGIN.md > /tmp/brand-origin-declared.md
+    ots verify BRAND_ORIGIN.md.ots /tmp/brand-origin-declared.md
+
+A GPG-signed tag over the declaration remains an owner action by
+design: the working session's commit carries the DCO trailer, and
+the owner's signature is the act that binds the record to the
+maintainer key.
 
 <!-- ZENICTRA_DISCLAIMER -->
 <!--
