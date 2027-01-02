@@ -5,7 +5,7 @@
 """inspect-owner-mark.py - read the embedded owner mark off a binary.
 
 The owner mark (src/info/mark.rs, night-critical-estate-2) is ONE
-structured record in the allocated ELF section `.oxyzenq.owner`. This
+structured record in the allocated ELF section `.oxyzenQ.owner`. This
 is the independent reader: it knows nothing about the crate, decodes
 the documented layout with the standard library alone, recomputes the
 trailing SHA-256 with hashlib, and prints every field. The release
@@ -15,7 +15,7 @@ source constant or an intermediate object.
 
 Two ways to feed it a record:
 
-  - a dumped section:  objcopy --dump-section .oxyzenq.owner=mark.bin zenictra
+  - a dumped section:  objcopy --dump-section .oxyzenQ.owner=mark.bin zenictra
                        inspect-owner-mark.py mark.bin
   - the executable itself (the tool shells out to objcopy on Linux):
                        inspect-owner-mark.py --exe zenictra
@@ -42,7 +42,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-SECTION = ".oxyzenq.owner"
+SECTION = ".oxyzenQ.owner"
 MAGIC = 0x4D73516F  # the bytes o Q s M in memory
 VERSION = 1
 DIGEST_SHA256 = 1
@@ -131,7 +131,7 @@ def dump_section(exe: Path) -> bytes:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     src = parser.add_mutually_exclusive_group(required=True)
-    src.add_argument("record", nargs="?", type=Path, help="a dumped .oxyzenq.owner section")
+    src.add_argument("record", nargs="?", type=Path, help="a dumped .oxyzenQ.owner section")
     src.add_argument("--exe", type=Path, help="an ELF executable to dump the section from")
     parser.add_argument(
         "--expect",

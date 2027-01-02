@@ -6,7 +6,7 @@
 //! `build.rs` encodes the record ([`super::mark`]) from the canonical
 //! identity and the build stamps and writes it to `OUT_DIR`; the
 //! crate embeds those exact bytes as [`OWNER_MARK`], placed in the
-//! allocated ELF section `.oxyzenq.owner`. The section is program
+//! allocated ELF section `.oxyzenQ.owner`. The section is program
 //! data the linker maps into the read-only load segment, so LTO,
 //! `strip`, and release packaging cannot drop it, and the runtime
 //! reads it as an ordinary static — no self-parsing of the
@@ -27,7 +27,7 @@ use super::mark::{self, Mark};
 /// writes one record per build, so the bytes always describe the
 /// binary they sit inside.
 #[used]
-#[unsafe(link_section = ".oxyzenq.owner")]
+#[unsafe(link_section = ".oxyzenQ.owner")]
 pub static OWNER_MARK: [u8; MARK_LEN] =
     *include_bytes!(concat!(env!("OUT_DIR"), "/owner-mark.bin"));
 

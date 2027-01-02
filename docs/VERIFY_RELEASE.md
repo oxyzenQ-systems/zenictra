@@ -185,7 +185,7 @@ and the **SHA-256 of the running executable**, computed when you ask:
     ./zenictra sig
 
 renders the embedded owner mark's state (`EMBEDDED` when the record
-in the ELF section `.oxyzenq.owner` decodes and its trailing digest
+in the ELF section `.oxyzenQ.owner` decodes and its trailing digest
 agrees), the identity fields it carries, the toolchain, the same
 executable digest, the D4 row — the SHA-256 of the embedded eBPF
 object, `PASS` when it equals the digest the build stamped over those
@@ -213,7 +213,7 @@ You can also inspect the owner mark without running the binary, with
 standard tooling only:
 
     readelf -S -W zenictra | grep oxyzenq
-    objcopy --dump-section .oxyzenq.owner=mark.bin zenictra /dev/null
+    objcopy --dump-section .oxyzenQ.owner=mark.bin zenictra /dev/null
     python3 scripts/release/inspect-owner-mark.py mark.bin
 
 The reader decodes the record (project, version, author, publisher,

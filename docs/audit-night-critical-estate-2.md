@@ -228,7 +228,10 @@ replayed against the live reports with GNU grep before the push.
 - D0 — runtime owner identity: `-V` and `sig` state the owner's
   identity as plain facts.
 - D1 — the embedded owner mark: one structured record in
-  `.oxyzenq.owner` with a trailing SHA-256.
+  `.oxyzenQ.owner` with a trailing SHA-256 — the section's canonical,
+  case-sensitive name (renamed from the lowercase form at
+  night-critical-estate-19; the dated sections above record the form
+  the series first shipped).
 - D3 — the binary's SHA-256, computed on request from
   `/proc/self/exe`.
 - D4 — the embedded eBPF object's SHA-256 integrity, conditional

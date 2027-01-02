@@ -59,7 +59,7 @@ fn the_embedded_mark_agrees_with_the_build_stamps() {
 #[test]
 fn the_embedded_bytes_begin_with_the_magic() {
     assert_eq!(&OWNER_MARK[0..4], b"oQsM");
-    assert_eq!(super::mark::SECTION, ".oxyzenq.owner");
+    assert_eq!(super::mark::SECTION, ".oxyzenQ.owner");
 }
 
 /// The non-intact states render their words.

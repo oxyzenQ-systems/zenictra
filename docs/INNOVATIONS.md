@@ -34,7 +34,7 @@ docs/audit-night-critical-estate-2.md.
    identity strings defined once (`src/info/identity.rs`, the
    package facts read from the manifest's own environment) and
    embedded as a binary record with a trailing SHA-256 in the
-   allocated ELF section `.oxyzenq.owner`, written by the build
+   allocated ELF section `.oxyzenQ.owner`, written by the build
    script through the same two source files the crate compiles.
    Instrument: `readelf -S`, `objcopy --dump-section`, and the
    independent reader `scripts/release/inspect-owner-mark.py`

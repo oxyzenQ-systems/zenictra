@@ -15,7 +15,7 @@
 //! - [`mark`] — the owner-mark record codec: the structured binary
 //!   format of the embedded marker, shared with the build script.
 //! - [`owner`] — the marker as THIS binary carries it, in the
-//!   allocated ELF section `.oxyzenq.owner`, and its integrity state.
+//!   allocated ELF section `.oxyzenQ.owner`, and its integrity state.
 //! - [`digest`] — the running executable's SHA-256, computed only
 //!   for the version and signature reports.
 

@@ -58,7 +58,7 @@ fn report_shape_is_stable() {
     let text = sig_report::render(&fixture_facts());
     let digest = "ab".repeat(32);
     for line in [
-        "Owner Mark:     EMBEDDED  (.oxyzenq.owner, record v1, trailing SHA-256 agrees)\n",
+        "Owner Mark:     EMBEDDED  (.oxyzenQ.owner, record v1, trailing SHA-256 agrees)\n",
         "Project:        zenictra 80.0.0\n",
         "Commit:         0123456\n",
         "Build:          local-linux-amd64-musl\n",

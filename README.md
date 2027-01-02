@@ -514,7 +514,7 @@ at the next boot.
 
 What the two surfaces do, and do not, establish: they attribute
 the binary to its owner (the identity is embedded in an allocated
-ELF section, `.oxyzenq.owner`), state the toolchain that built it,
+ELF section, `.oxyzenQ.owner`), state the toolchain that built it,
 print the SHA-256 of the running executable — a fingerprint to
 compare against the published archive's `.sha256sum` sidecar — and
 (`sig`) the SHA-256 of the embedded eBPF object against the digest

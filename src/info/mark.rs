@@ -6,9 +6,9 @@
 //! embedded owner marker).
 //!
 //! The record lives in its own allocated ELF section,
-//! `.oxyzenq.owner`, and is the binary's durable owner attribution:
+//! `.oxyzenQ.owner`, and is the binary's durable owner attribution:
 //! a reader with standard tooling (`readelf -S`, `readelf -x
-//! .oxyzenq.owner`, `objcopy --dump-section`) finds it without
+//! .oxyzenQ.owner`, `objcopy --dump-section`) finds it without
 //! running the binary, and the `sig` surface renders its fields.
 //! It replaces the former masked-word layers: the owner's standard
 //! asks for a structured binary representation, not an obfuscated
@@ -51,7 +51,7 @@ use sha2::Digest as _;
 use super::identity;
 
 /// The section the record is placed in.
-pub const SECTION: &str = ".oxyzenq.owner";
+pub const SECTION: &str = ".oxyzenQ.owner";
 
 /// The record's magic: the bytes `oQsM` in memory (0x6F 0x51 0x73 0x4D),
 /// read as a little-endian u32.

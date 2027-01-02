@@ -515,7 +515,7 @@ jobs:
           # dumps the section, the standard library decodes it and
           # recomputes the trailing SHA-256).
           if ! readelf -S -W "${BIN}" | grep -q '\.oxyzenq\.owner'; then
-            echo "::error::the owner mark section .oxyzenq.owner is absent from the release binary"
+            echo "::error::the owner mark section .oxyzenQ.owner is absent from the release binary"
             exit 1
           fi
           python3 scripts/release/inspect-owner-mark.py --exe "${BIN}" \
@@ -527,7 +527,7 @@ jobs:
             || { echo "::error::the owner mark in the release binary does not carry the"
                  echo "canonical identity (see the reader's output above)"; exit 1; }
           echo "${PLATFORM}: owner mark present in the stripped artifact"
-          echo "  (section .oxyzenq.owner, trailing digest OK, canonical identity)"
+          echo "  (section .oxyzenQ.owner, trailing digest OK, canonical identity)"
           # D4 — the embedded eBPF object's integrity (restored at
           # night-critical-estate-13, SHA-256): the sig report's D4
           # row must read PASS on the shipped binary — the embedded

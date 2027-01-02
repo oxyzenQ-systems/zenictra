@@ -7110,7 +7110,7 @@ green, zero skips — tap lifecycle, injected letters (median latency
   defined once in `src/info/identity.rs`, read from the manifest's
   own environment, and embedded as one structured owner mark - a
   binary record with a trailing SHA-256 in the allocated ELF section
-  `.oxyzenq.owner` - that standard tooling reads off the stripped
+  `.oxyzenQ.owner` - that standard tooling reads off the stripped
   release artifact (`readelf`, `objcopy`, and the independent
   `scripts/release/inspect-owner-mark.py`).
 - `zenictra -V` states plain facts: the build label, the commit, the

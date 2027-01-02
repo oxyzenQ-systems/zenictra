@@ -9,7 +9,7 @@
 //! authenticity verdict from them:
 //!
 //! - the embedded owner mark's state (`EMBEDDED` when the record in
-//!   `.oxyzenq.owner` decodes and its trailing SHA-256 agrees) and
+//!   `.oxyzenQ.owner` decodes and its trailing SHA-256 agrees) and
 //!   the identity fields it carries;
 //! - the build facts (label, commit), the toolchain (rustc, the
 //!   eBPF nightly, bpf-linker), and the running executable's
