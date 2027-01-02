@@ -2,19 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The grant's node lane, pinned (night-latenight-1): the refusal
-//! sentence and the retired-plumbing recipe are pure pins; the codec
-//! round trip runs against the REAL kernel xattr store on a tmpfs
-//! file (the kernel's `posix_acl_valid` is the judge — a blob it
-//! refuses is refused here with EINVAL). The round trip reads a
-//! filesystem, so it rides only the native lanes, never miri (the
-//! admission law); the identity-switching verification child needs
-//! root and is proven by the CI proof battery's `sudo zenictra
-//! attach` + unprivileged `on`.
+//! sentence, the retired-plumbing recipe and the /etc/group parser
+//! are pure pins; the codec round trip runs against the REAL kernel
+//! xattr store on a tmpfs file (the kernel's `posix_acl_valid` is
+//! the judge — a blob it refuses is refused here with EINVAL). The
+//! round trip reads a filesystem, so it rides only the native lanes,
+//! never miri (the admission law) — and its imports ride with it,
+//! so the miri build carries no unused name; the identity-switching
+//! verification child needs root and is proven by the CI proof
+//! battery's `sudo zenictra attach` + unprivileged `on`.
 
+use super::{GrantReport, NODE, groups_in, refusal, retired_remedy};
+
+#[cfg(not(miri))]
 use std::os::unix::fs::PermissionsExt as _;
 
-use super::{GrantReport, NODE, refusal, retired_remedy};
+#[cfg(not(miri))]
 use crate::inject::grant::{self as acl, ACL_GROUP_OBJ, RW, from_mode, upsert};
+#[cfg(not(miri))]
 use crate::inject::grant_node::{read_stored, remove_stored, write_acl};
 
 #[test]
@@ -130,11 +135,13 @@ fn the_retired_plumbing_recipe_removes_exactly_what_it_names() {
 /// A scratch file on a filesystem that stores ACLs: tmpfs when the
 /// host offers one, the temp dir otherwise. The guard removes the
 /// file when the test ends, pass or panic. The entry's uid is the
-/// TEST USER'S own: the kernel lets a file owner arm an ACL_USER
-/// entry only for an id they already are (another uid is EINVAL
-/// without CAP_FOWNER) — the root-only shape the arm lane runs in,
-/// proven across uids by the CI proof battery's `sudo zenictra
-/// attach`.
+/// test user's own: the test runs unprivileged, and the kernel lets
+/// a file OWNER arm, alter, and revoke ACL entries (set_posix_acl,
+/// fs/posix_acl.c: the inode's owner or CAP_FOWNER) — the same
+/// record shape and the same kernel judge the root lane meets on the
+/// root-owned node. The owner law itself (a non-owner cannot touch
+/// the ACL) is proven by the CI proof battery on the real
+/// /dev/uinput as the granted user.
 #[cfg(not(miri))]
 struct Scratch(std::path::PathBuf, std::ffi::CString);
 
@@ -192,20 +199,6 @@ fn the_kernel_accepts_the_grant_it_rejects_a_malformed_one_and_the_revoke_collap
     assert_eq!(mode_of(path), 0o660);
     assert!(matches!(read_stored(cpath), Ok(None)));
     let me = unsafe { libc::getuid() };
-    // The kernel's own law the arm lane rests on: a file owner may
-    // arm an entry for ANOTHER uid only with CAP_FOWNER — the
-    // unprivileged user cannot forge a grant for anyone but
-    // themselves. EINVAL is that refusal.
-    if unsafe { libc::geteuid() } != 0 {
-        let other = upsert(&from_mode(0o660), me ^ 1, RW);
-        match write_acl(cpath, &other) {
-            Err(super::GrantError::WriteFailed(detail)) => {
-                assert!(detail.contains("22"), "EINVAL named: {detail}");
-            }
-            _ => panic!("a cross-uid grant from a file owner must be refused"),
-        }
-        assert!(matches!(read_stored(cpath), Ok(None)));
-    }
     // The grant: the kernel validates the record on arrival.
     let armed = upsert(&from_mode(0o660), me, RW);
     write_acl(cpath, &armed).expect("the kernel accepts a valid ACL record");
@@ -255,6 +248,25 @@ fn the_kernel_keeps_the_group_entry_blind_on_a_600_node() {
         Some(0)
     );
     remove_stored(cpath).expect("the record is removed");
+}
+
+#[test]
+fn the_group_file_names_the_users_groups_and_skips_noise() {
+    let file = concat!(
+        "root:x:0:\n",
+        "wheel:x:985:rezky,alice\n",
+        "# a comment, not a group\n",
+        "input:x:971:\n",
+        "video:x:986:rezky\n",
+        "broken\n",
+        "rezky:x:1000:\n",
+        "users:x:100: alice ,bob\n",
+        "ghost:x:not-a-number:rezky\n",
+    );
+    assert_eq!(groups_in(file, "rezky"), vec![985, 986]);
+    assert_eq!(groups_in(file, "alice"), vec![985, 100]);
+    assert!(groups_in(file, "nobody").is_empty());
+    assert!(groups_in("", "rezky").is_empty());
 }
 
 #[test]

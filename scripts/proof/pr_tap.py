@@ -19,6 +19,7 @@ user).
 
 from __future__ import annotations
 
+import errno
 import os
 import pwd
 import shutil
@@ -74,11 +75,20 @@ def _run_as_user(binary: str, args: list[str], user: str) -> tuple[int, str]:
 def _probe_as_user(user: str, *flags: str) -> int:
     """The kernel's permission arithmetic for `user` on /dev/uinput:
     `test` as that user (access(2) with the user's own ids — an ACL
-    entry is exactly what it answers). Returns the exit code, 127
-    when the probe itself could not run."""
+    entry is exactly what it answers). Several flags join through
+    -a (a bare `test -r -w FILE` is a syntax error, exit 2 — the
+    first live run's catch). Returns the exit code, 127 when the
+    probe itself could not run."""
+    terms: list[str] = []
+    for flag in flags:
+        if terms:
+            terms.append("-a")
+        terms.extend([flag, "/dev/uinput"])
+    if not terms:
+        terms = ["-e", "/dev/uinput"]
     try:
         proc = subprocess.run(
-            ["sudo", "-u", user, "--", "test", *flags, "/dev/uinput"],
+            ["sudo", "-u", user, "--", "test", *terms],
             capture_output=True,
             text=True,
             timeout=30,
@@ -86,6 +96,41 @@ def _probe_as_user(user: str, *flags: str) -> int:
         return proc.returncode
     except (OSError, subprocess.TimeoutExpired):
         return 127
+
+
+def _alter_acl_as_user(user: str, remove: bool = False) -> int:
+    """The owner law, as the granted user: a setxattr (or, with
+    `remove`, a removexattr) of the ACL record on /dev/uinput. The
+    node is root's, so the kernel answers EPERM for a well-formed
+    record (set_posix_acl: the inode's owner or CAP_FOWNER). Returns
+    the errno, 127 when the probe could not run."""
+    # A VALID record (a grant for some other uid): the kernel parses
+    # the bytes before the owner check (do_set_acl -> vfs_set_acl ->
+    # set_posix_acl), so a malformed blob would answer EINVAL and
+    # prove nothing about ownership.
+    record = (
+        "import os, errno, struct\n"
+        "entries = [(1, 6, 0xFFFFFFFF), (2, 6, %d), (4, 6, 0xFFFFFFFF),\n"
+        "           (0x10, 6, 0xFFFFFFFF), (0x20, 0, 0xFFFFFFFF)]\n"
+        "blob = struct.pack('<I', 2) + b''.join(struct.pack('<HHI', *e) for e in entries)\n"
+        "try:\n"
+        "    os.%s('/dev/uinput', 'system.posix_acl_access'%s)\n"
+        "    print('ACCEPTED')\n"
+        "except OSError as exc:\n"
+        "    print(exc.errno)\n"
+    ) % (os.getuid() + 1000, "removexattr" if remove else "setxattr",
+         "" if remove else ", blob")
+    try:
+        proc = subprocess.run(
+            ["sudo", "-u", user, "--", "python3", "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return 127
+    answer = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""
+    return 0 if answer == "ACCEPTED" else (int(answer) if answer.isdigit() else 127)
 
 
 def _pins_present() -> list[str]:
@@ -227,6 +272,9 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
         # — before the verb returns. No udev rule, no logind seat, no
         # systemd unit: the node's own permission arithmetic is the
         # whole proof, and the retired chmod 666 never rides here.
+        # A clean plane first, so the row below walks the FRESH arm
+        # (the early-return lane's "already armed" has its own row).
+        _run(binary, ["detach"], sudo_user=handover_user)
         rc, out = _run(binary, ["attach"], sudo_user=handover_user)
         armed = "uinput grant:" in out and "holds rw on /dev/uinput" in out
         if rc == 0 and armed:
@@ -295,6 +343,32 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
                 "the idempotent attach re-verifies the standing grant",
                 f"rc={rc}: {out[:240]}",
             )
+        # The owner law: the granted user opens the node and can
+        # never alter the grant — a setxattr or a removexattr of the
+        # ACL record as that user is EPERM (set_posix_acl: the
+        # inode's owner or CAP_FOWNER; the node is root's).
+        altered = _alter_acl_as_user(handover_user)
+        if altered == errno.EPERM:
+            ledger.pass_row(
+                "the granted user cannot alter the node's ACL",
+                "setxattr as the user: EPERM (the owner law)",
+            )
+        else:
+            ledger.fail_row(
+                "the granted user cannot alter the node's ACL",
+                f"setxattr as the user answered {altered}, not EPERM",
+            )
+        stripped = _alter_acl_as_user(handover_user, remove=True)
+        if stripped == errno.EPERM:
+            ledger.pass_row(
+                "the granted user cannot strip the node's ACL",
+                "removexattr as the user: EPERM (the owner law)",
+            )
+        else:
+            ledger.fail_row(
+                "the granted user cannot strip the node's ACL",
+                f"removexattr as the user answered {stripped}, not EPERM",
+            )
         # Revoke: root's detach takes the entry away again.
         rc, out = _run(binary, ["detach"], sudo_user=handover_user)
         if rc == 0 and "uinput grant: revoked for" in out:
@@ -318,19 +392,9 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
                 "the revoked user can no longer write the node",
                 "test -w as the user still exits 0",
             )
-        # The tap again, for the batteries that follow: one command
-        # re-arms both.
-        rc, out = _run(binary, ["attach"], sudo_user=handover_user)
-        if rc == 0 and "holds rw on /dev/uinput" in out:
-            ledger.pass_row(
-                "attach re-arms the tap and the grant together",
-                "tap attached + the grant verified",
-            )
-        else:
-            ledger.fail_row(
-                "attach re-arms the tap and the grant together",
-                f"rc={rc}: {out[:240]}",
-            )
+        # The plane stays clear for the batteries that follow (the
+        # proof lane's orchestration law): each plants its own tap,
+        # and each one's attach arms the grant again.
 
     with Step(ledger, "unprivileged read-back — the handover's whole point"):
         rc, out = _run_as_user(binary, ["status"], handover_user)

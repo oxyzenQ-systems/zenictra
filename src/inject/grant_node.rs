@@ -324,22 +324,18 @@ fn remove_stored(path: &core::ffi::CStr) -> Result<(), GrantError> {
 fn verify_as(user: &nix::unistd::User) -> Result<(), String> {
     let uid = libc::uid_t::from(u32::from(user.uid));
     let gid = libc::gid_t::from(u32::from(user.gid));
-    // The supplementary groups: getgrouplist(3) sizes itself on the
-    // first call (it answers -1 with the count) and fills on the
-    // second. An NSS failure keeps the primary gid alone — the
-    // stricter identity, named in the refusal when it denies.
-    let name = std::ffi::CString::new(user.name.as_str())
-        .map_err(|_| "the user name carries a NUL byte".to_string())?;
-    let mut count: libc::c_int = 0;
-    // SAFETY: a sizing call: a NULL list with a live count pointer.
-    unsafe {
-        libc::getgrouplist(name.as_ptr(), gid, std::ptr::null_mut(), &mut count);
-    }
-    let mut groups = vec![gid; count.max(1) as usize];
-    let complete =
-        unsafe { libc::getgrouplist(name.as_ptr(), gid, groups.as_mut_ptr(), &mut count) } >= 0;
-    if !complete {
-        groups = vec![gid];
+    // The supplementary groups, resolved in the parent (the child
+    // only makes syscalls). /etc/group is read directly — the way
+    // the shipped musl binary resolves them — never through NSS: a
+    // glibc NSS module may open a socket (libnss_systemd's userdb)
+    // inside the root verb, and attach's syscall contract has no
+    // socket in it. An unreadable file keeps the primary gid alone,
+    // the stricter identity.
+    let mut groups = vec![gid];
+    for extra in supplementary_groups(&user.name) {
+        if !groups.contains(&extra) {
+            groups.push(extra);
+        }
     }
     let groups_ptr = groups.as_mut_ptr();
     let groups_len = groups.len();
@@ -437,6 +433,34 @@ pub(crate) fn probe_open() -> Result<(), NodeRefusal> {
         .open(NODE)
         .map(|_node| ())
         .map_err(|e| classify(&e))
+}
+
+/// The user's supplementary groups as `/etc/group` names them — the
+/// pure parser over the file's text: one line per group
+/// (`name:passwd:gid:members`), a gid joins when the user stands in
+/// the comma-separated member list. Comments and malformed lines are
+/// skipped; the primary gid is not this function's to add.
+pub(crate) fn groups_in(group_file: &str, user: &str) -> Vec<libc::gid_t> {
+    group_file
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split(':');
+            let gid = fields.nth(2)?.trim().parse::<libc::gid_t>().ok()?;
+            let members = fields.next()?;
+            members
+                .split(',')
+                .any(|member| member.trim() == user)
+                .then_some(gid)
+        })
+        .collect()
+}
+
+/// The live `/etc/group` read behind [`groups_in`]; empty when the
+/// file cannot be read.
+fn supplementary_groups(user: &str) -> Vec<libc::gid_t> {
+    std::fs::read_to_string("/etc/group")
+        .map(|text| groups_in(&text, user))
+        .unwrap_or_default()
 }
 
 /// The unprivileged refusal sentence — the one line `on` prints when

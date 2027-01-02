@@ -7127,9 +7127,15 @@ green, zero skips — tap lifecycle, injected letters (median latency
   (the named uid gains rw); every other ACL entry keeps its
   effective rights bit for bit. The codec mirrors the kernel's own
   validator (fs/posix_acl.c), and the kernel's round trip is a
-  test: a valid record is stored byte-exact, a malformed one is
-  refused EINVAL, a cross-uid grant from a mere file owner is
-  refused EINVAL — the grant is root's to give, by construction.
+  test: a valid record is stored byte-exact and a malformed one is
+  refused EINVAL. Writing or removing an ACL takes the inode's owner
+  or CAP_FOWNER (`set_posix_acl`, fs/posix_acl.c) and the node is
+  root's, so the granted user can open it but never alter the
+  grant — the proof battery runs that refusal as the granted user.
+- The verification child's supplementary groups come from
+  `/etc/group` directly (a pure parser), never through NSS: on a
+  glibc host `getgrouplist(3)` can reach libnss_systemd's userdb
+  socket, and attach's pinned syscall set has no socket in it.
 - `doctor` names any retired plumbing still on a machine (the rule,
   the units) with its removal recipe; the installer and the
   uninstaller sweep it. The installer now ends with the tap planted

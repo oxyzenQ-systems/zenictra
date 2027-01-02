@@ -37,10 +37,11 @@ The owner's two-command contract, `sudo zenictra attach` then
    codec mirrors `posix_acl_valid` and carries an exactness law: one
    capability changes, every other entry keeps its effective rights.
    Instrument: the codec pins + the real-kernel round trip on a
-   tmpfs file (byte-exact storage, EINVAL on a malformed record and
-   on a cross-uid grant from a file owner) + the proof lane's grant
-   step on the runner's own node (arm, `test -r -w` as the user,
-   getfacl, the idempotent re-attach, the revoke, the refusal).
+   tmpfs file (byte-exact storage, EINVAL on a malformed record) +
+   the proof lane's grant step on the runner's own node (arm,
+   `test -r -w` as the user, getfacl, the idempotent re-attach, the
+   revoke, the refusal, and the granted user's own EPERM when it
+   tries to alter the node's ACL — the owner law, `set_posix_acl`).
 2. **The retired plumbing, named and swept** — the uaccess rule, the
    boot oneshot, the login hand-over pair, and the `setup` ledger are
    gone from the tree; `doctor` names what a machine still carries

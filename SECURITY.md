@@ -45,9 +45,12 @@ they are security decisions, not conveniences:
   writes for that user on the node itself (read back, then proven
   by a real open AS that user in a short-lived child; never
   `/dev/input`), revoked by `sudo zenictra detach` and cleared by
-  the next boot. The kernel refuses a cross-uid grant from a file
-  owner (EINVAL without CAP_FOWNER), so an unprivileged process
-  cannot forge one (night-latenight-1).
+  the next boot. Writing or removing a POSIX ACL takes the inode's
+  owner or CAP_FOWNER (`set_posix_acl`, fs/posix_acl.c), and the
+  node is root's: the granted user holds rw on `/dev/uinput` but
+  can never alter, widen, or forge the grant — only root's attach
+  and detach touch it (night-latenight-1; the proof battery runs
+  the refusal as the granted user on every push).
 - **No telemetry, no network.** The binary contacts nobody. CI
   fetches toolchains; the product does not.
 

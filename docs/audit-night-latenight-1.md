@@ -108,7 +108,8 @@ the plumbing that stood between it and the owner.
   re-attach re-verifies, `detach` revokes, the user is refused
   again, `attach` re-arms both), and the click, edit and supermassive
   batteries prove the grant by the same probe before any player
-  spawns. The syscall allowlist's closed sets for `attach` and
+  spawns, and the granted user's own attempt to alter the node's
+  ACL is answered EPERM — the owner law, run on every push. The syscall allowlist's closed sets for `attach` and
   `detach` carry the grant's own names (getxattr, setxattr,
   removexattr, chmod, clone/clone3, setgroups, setfsgid, setfsuid,
   wait4).
@@ -125,15 +126,49 @@ the plumbing that stood between it and the owner.
   round trip on a tmpfs file — the record `setxattr(2)` stored came
   back byte-exact, a malformed record was refused EINVAL (the judge
   is the kernel, not the codec's own validator), the revoke
-  collapsed the file to its mode, and a cross-uid grant written by a
-  mere file owner was refused EINVAL — the grant is root's to give,
-  by kernel law.
+  collapsed the file to its mode. (A first draft of this record
+  read an EINVAL on a cross-uid grant here as a kernel law; the CI
+  runner disproved it in one run — the sandbox's user namespace
+  maps one uid, the runner maps all. The law is `set_posix_acl`,
+  fs/posix_acl.c: writing or removing an ACL takes the inode's owner
+  or CAP_FOWNER, and `/dev/uinput` is root's — so the granted user
+  can open the node and can never alter the grant.)
 - **In CI (every push):** the grant lane on the GitHub runner's real
   `/dev/uinput`, as the bullet above states; the micro-VM leg runs
   the same product command as PID 1 with the session user `zed`.
 - **Not claimed here:** the KDE seat itself. `zenictra on` on the
   owner's desktop is the owner's acceptance, and the next section
   is the one path it takes.
+
+## What the first CI run caught (the lanes doing their job)
+
+The first push came back with four red lanes, and every finding was
+real:
+
+- The proof harness spelled its probe `test -r -w FILE` — a syntax
+  error (exit 2), not a verdict. The probe now joins its flags
+  through `-a`.
+- The grant step inherited an attached tap and read the early-return
+  lane's "already armed" where it expected the fresh arm's "holds
+  rw". The step now starts from a clean plane and walks both lanes
+  by name; it ends clear, the lane's orchestration law.
+- This record's first draft read an EINVAL on a cross-uid grant as a
+  kernel law. The runner disproved it in one run: the sandbox's user
+  namespace maps one uid, the runner maps all, and a file owner may
+  arm an entry for any uid. The law is `set_posix_acl` (fs/
+  posix_acl.c): writing or removing an ACL takes the inode's owner
+  or CAP_FOWNER, and `/dev/uinput` is root's. The proof battery now
+  runs that law as the granted user on every push — a `setxattr` and
+  a `removexattr` of the node's ACL are both answered EPERM.
+- The verification child's group list came from `getgrouplist(3)`,
+  and on the glibc runner that reaches libnss_systemd's userdb
+  socket — `epoll_create1`, `timerfd_create` and friends inside the
+  root verb, outside attach's pinned syscall set. The shipped musl
+  binary never had that path (musl reads `/etc/group`); the lane now
+  reads `/etc/group` itself on every build — a pure parser, pinned,
+  no NSS, no socket.
+- Under miri the filesystem round trip is compiled out and left its
+  imports behind; they ride the same `cfg(not(miri))` now.
 
 ## The owner's machine, in three commands
 
