@@ -66,11 +66,11 @@ and branding unchanged — no rename or rebrand required — as long as the
 fork is clearly labeled as a contribution fork (e.g. the fork description
 says "WIP: <feature> for zenictra upstream") and the owner is notified via
 a GitHub Issue or PR. "Unchanged" is mechanically checkable, not a
-matter of opinion: the asset bytes carry three evidence checksums
-(BLAKE3, SHA-512, SHAKE256) in `assets/signature-assets.md`, and one
-`b3sum -c assets/signature.b3sum` run names a swapped or re-encoded
-logo, with the logo's own provenance hashes pinned in
-`IP-EVIDENCE/manifests/`. The full contract lives in §4a.
+matter of opinion: the asset bytes carry one evidence digest
+(SHA-256) in `assets/signature-assets.md`, and one
+`sha256sum -c assets/SHA256SUMS` run names a swapped or re-encoded
+logo, with the logo's own provenance digest pinned in
+`IP-EVIDENCE/manifests/SHA256SUMS`. The full contract lives in §4a.
 
 ### 2.4. Community and educational use
 

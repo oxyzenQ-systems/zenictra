@@ -43,12 +43,11 @@ The layout:
 
 Verification is mechanical and does not trust this page: run
 `bash scripts/gates/check-evidence-hashes.sh` (also gate-keepers
-section 10), or recompute any lane by hand from the manifest format
-documented inside each manifest file. The active asset set carries its
-own sidecar lanes (`assets/signature.b3sum`, `signature.sha512sum`,
-`signature.shake256`) - the two registries pin different bytes: the
-sidecars pin the live `assets/` estate, these manifests pin the
-provenance record.
+section 10), or recompute the digest by hand from the manifest format
+documented above. The active asset set carries its own digest
+manifest (`assets/SHA256SUMS`) - the two registries pin different
+bytes: that manifest pins the live `assets/` estate, this one pins
+the provenance record.
 
 What this system proves, and what it does not: hashes and commit
 chronology establish file integrity and a supporting timeline. They

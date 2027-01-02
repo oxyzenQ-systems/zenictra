@@ -4,20 +4,19 @@
 -->
 # asset signature checksums
 
-Three-lane evidence checksums for every image under `assets/` and for
-the GPG trust anchors under `assets/gpg/` — the authenticity record
-for LTS usage. BLAKE3 is the fast primary lane, SHA-512 the classical
-independent lane, and SHAKE256 (NIST SHA-3 XOF, fixed 64-byte
-output) the algorithm-diversity lane: three hash families, one
-signed set, so no single digest or toolchain revision stands
-between an asset and its proof. A logo that does not reproduce its
-digests here is a fake, a duplicate, or a silent re-encode, and none
-of those ships: the digests are the one command any release, mirror,
+One digest manifest, `assets/SHA256SUMS`, for every image under
+`assets/` and for the GPG trust anchors under `assets/gpg/` — the
+integrity record for LTS usage. SHA-256 from coreutils is the
+owner's single standard digest (night-critical-estate-2 retired the
+former three-lane BLAKE3 / SHA-512 / SHAKE256 set, which verified
+the same bytes three ways). A logo that does not reproduce its
+digest here is a fake, a duplicate, or a silent re-encode, and none
+of those ships: the digest is the one command any release, mirror,
 or fork page can run before trusting an image file. A swapped or
 re-keyed `gpg/maintainer-9877FF11433117A3.asc` fails by name before
-it can vouch for anything. The lane set matches the release
-tarballs' own triple-checksum proof (SHA-512 + BLAKE3 + SHAKE256,
-[VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)) — one evidence
+it can vouch for anything. The manifest matches the release
+tarballs' own `SHA256SUMS`
+([VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)) — one evidence
 standard across the project.
 
 night-art-master-1 (2026-12-15) opens the registry the day the
@@ -27,14 +26,15 @@ master under
 and the two GPG trust anchors — the two files the release
 verification lane reads as its pinned maintainer identity
 ([VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)). A swapped or
-re-keyed key file now fails `b3sum -c` by name BEFORE it can vouch
+re-keyed key file now fails `sha256sum -c` by name BEFORE it can vouch
 for anything: the diff is also a checksum mismatch.
 
-The anchor rows cross-pin the sibling zylaxion estate: the two gpg
-files are byte-identical in both repositories, so their digests
-match the zylaxion registry's rows on all three lanes — the two
-ledgers hold each other on the trust anchors they share. The logo
-row is this tree's own: no sibling shares these bytes.
+The anchor rows cross-pin the sibling estates: the two gpg files
+are byte-identical across the family, so their SHA-256 digests match
+the siblings' registries wherever those have moved to the standard
+digest — the ledgers hold each other on the trust anchors they
+share. The logo row is this tree's own: no sibling shares these
+bytes.
 
 The 2026-12-27 row refresh: the owner approved a second artwork
 master (the night-cafe round three change), the logo row above now
@@ -63,9 +63,8 @@ The 2027-01-02 third-master change (night-latenight-2): the owner
 picked the 2027 artwork master, rendered on the same 1254x1254
 canvas with the same 68px round-corner recipe of
 [tools.md](tools.md) - the logo row above pins the new bytes
-(1,200,757, BLAKE3
-`a88b4d45650cd1f8f8bc3483501457c421adc6c4e8b8dc67c6c7dbeba502f504`),
-the active asset takes the year's name
+(1,200,757 bytes, its digest in the row
+below), the active asset takes the year's name
 (`zenictra-original-logo-2027.png`), the superseded second master is
 archived under
 `IP-EVIDENCE/01-design-iterations/zenictra-original-logo-2026-superseded-2027-01-02.png`,
@@ -73,31 +72,27 @@ and the stale second-master `.asc` is removed in the same commit -
 the owner cuts the fresh signature at their own console after
 pulling (the command below, spelled for the 2027 name).
 
-Tools: `b3sum` (the BLAKE3 team's canonical CLI),
-`sha512sum` (coreutils), and any SHA-3 implementation with an
-explicit output length (Python's `hashlib.shake_256` below).
+Tools: `sha256sum` (coreutils) — nothing else.
 
 Verify the whole signed set in one run from the repo root — any
 mismatch means the file on disk no longer matches the signed asset:
 
 ```bash
-b3sum -c assets/signature.b3sum
-sha512sum -c assets/signature.sha512sum
-python3 -c "import hashlib,sys; bad=[p for l in open('assets/signature.shake256') for d,p in [l.strip().split('  ',1)] if hashlib.shake_256(open(p,'rb').read()).hexdigest(64)!=d]; print(bad or 'SHAKE256: all OK'); sys.exit(bool(bad))"
+sha256sum -c assets/SHA256SUMS
 ```
 
-| file | bytes | blake3 |
+| file | bytes | sha256 |
 |------|-------|--------|
-| gpg/maintainer-9877FF11433117A3.asc | 2,395 | `ed1bc60b5ef7abbdb6dc281af7111ba6b7cb0769c9c97221f681407cdf25bb89` |
-| gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
-| zenictra-theme-aurora-borealis.png | 67,605 | `da054408bba57532b53a48621910f6e988bb5e9f7d27d6f4ccb4e3d086a8f9f7` |
-| zenictra-theme-codename-storm.png | 68,252 | `52217ee52bfb42136b16d71af3ef8ac25d114f364a94d635cf7490369f37fdf2` |
-| zenictra-original-logo-2027.png | 1,200,757 | `a88b4d45650cd1f8f8bc3483501457c421adc6c4e8b8dc67c6c7dbeba502f504` |
+| gpg/maintainer-9877FF11433117A3.asc | 2,395 | `ca3f9a908b869fdd69bcc531328e6fc9e6873456087c9f1c7a54eef177a010a4` |
+| gpg/pinned-maintainer-fpr.txt | 40 | `f27dc4c7ec480aa6327824db9eed2f8b328057dcc0d439f2f2f9bae780bf9278` |
+| zenictra-theme-aurora-borealis.png | 67,605 | `7a18a3e707975a2940dca5e8b28f0a450eba06c8b3d9e7aea9df0b8951e665a4` |
+| zenictra-theme-codename-storm.png | 68,252 | `c4f0b102da6a9029c8b24995a532c2236b96c9b53d568a6b54643efdd22b5d6e` |
+| zenictra-original-logo-2027.png | 1,200,757 | `777a9ad67b31505f81c7c0b69a9beaa62324631581ab55428041677d90dab82d` |
 
 ## the logo's detached signature (assets/zenictra-original-logo-2027.png.asc)
 
-The master logo carries a fourth evidence lane the sidecar set does
-not and cannot own: a detached OpenPGP signature made by the owner's
+The master logo carries a fourth evidence lane the digest manifest
+does not and cannot own: a detached OpenPGP signature made by the owner's
 local SIGN-LOCAL subkey (`825D1B98FC8233A21FDF33266CB3A1E31A796990`,
 the 2-year-cycle local signing subkey of the pinned master, expiring
 2028-12-01 — the same role [VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)
@@ -114,7 +109,7 @@ primary fingerprint
 `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` confirms
 the logo's provenance end to end — the same trust anchor the
 release tarballs and the commit signatures use, no keyserver trip
-required. The `.asc` itself stays OUTSIDE the three sidecars and
+required. The `.asc` itself stays OUTSIDE the digest manifest and
 the signed set on purpose: a signature over the logo is evidence
 ABOUT the PNG, not an image or a trust anchor, and the sidecars
 pin file bytes, not OpenPGP armor. The signature was cut at the
@@ -137,8 +132,8 @@ their signing lane (`aa438d6`, 2026-12-28 03:11 WIB, EDDSA over
 the new master bytes, verified against this repo's pinned key
 alone: Good signature, subkey `825D1B98FC8233A21FDF33266CB3A1E3
 1A796990`, primary `42A3 798A 67CA A831 A6B3  A926 9877 FF11
-4331 17A3`). The fourth lane is whole again: the three sidecar
-lanes pin the bytes, the `.asc` binds the owner to them.
+4331 17A3`). The fourth lane is whole again: the digest manifest
+pins the bytes, the `.asc` binds the owner to them.
 
 The 2027-01-02 third-master change repeats that ritual: the stale
 second-master `.asc` is removed in the same commit that lands the
@@ -157,10 +152,11 @@ against this repository's pinned key alone: Good signature, the
 SIGN-LOCAL subkey `825D1B98FC8233A21FDF33266CB3A1E31A796990` (the
 `!` spelling pins the exact subkey), primary `42A3 798A 67CA A831
 A6B3 A926 9877 FF11 4331 17A3`. The fourth lane is whole again: the
-three sidecar lanes pin the bytes, the `.asc` binds the owner to
+digest manifest pins the bytes, the `.asc` binds the owner to
 them.
 
 When an asset legitimately changes, refresh the matching row in the
-same commit that replaces the file, and regenerate all three sidecar
-lanes over the new bytes (the commands above are the whole ritual;
-[tools.md](tools.md) carries the toolkit that produced the assets).
+same commit that replaces the file, and regenerate
+`assets/SHA256SUMS` over the new bytes (the command above is the
+whole ritual; [tools.md](tools.md) carries the toolkit that produced
+the assets).
