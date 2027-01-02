@@ -36,10 +36,9 @@
 # --check verdict as an ADVISORY row (warn mode, like the actions
 # pin sweep below) — the ebpf-prebuilt/ lane serves the REGISTRY
 # lane only (a git checkout source-builds; the wholesale gate runs
-# the full parity battery on every push), and its verdict needs the
-# pinned b3sum, which a fresh clone may not carry yet. An honest
-# skip is reported, never silent: the wholesale gate is the real
-# verdict.
+# the full parity battery on every push). The verdict needs only
+# coreutils' sha256sum, so it never skips for a missing tool; the
+# wholesale gate remains the real verdict.
 #
 # The escape hatch is git's own --no-verify (skips any local hook - a
 # git contract, not a hole here: the wholesale push gate and CI still

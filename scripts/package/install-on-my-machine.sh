@@ -38,7 +38,7 @@
 # includes the prerequisites: when the eBPF lane is not
 # bootstrapped, this script runs scripts/dev/bootstrap-ebpf.sh
 # itself (idempotent — installs the dated nightly pin, the
-# checksum-pinned bpf-linker, and the pinned b3sum into the user's
+# checksum-pinned bpf-linker into the user's
 # bin dirs, no sudo) before the build, so the same command that
 # installs the binary also readies the machine that builds it.
 #

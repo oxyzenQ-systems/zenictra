@@ -11,9 +11,11 @@
 #      (minimal profile, with the rust-src + rustfmt components)
 #   2. the bpf-linker 0.11.1 prebuilt static-musl binary, installed
 #      into ~/.local/bin (no sudo, no system LLVM, no clang)
-#   3. the b3sum 1.8.7 reference digest binary, installed into
-#      ~/.cargo/bin through cargo install --locked (the prebuilt
-#      lane's digest tool and the checksum lanes' reference)
+#
+# The digest lanes need nothing installed: every manifest in the
+# tree is SHA-256 (coreutils' own sha256sum) since
+# night-critical-estate-2, so the pinned b3sum the bootstrap once
+# installed is retired with it.
 #
 # Every git-checkout build of the eBPF lane needs both: the object
 # is built from source with -Z build-std=core and linked by the
@@ -58,7 +60,6 @@ BPF_LINKER_SHA256_X86_64="e058a6aecc9e65fa4c977b298a8e4b738424d7629769fd352eed40
 BPF_LINKER_SHA256_AARCH64="341ec1c595496877cae2b073544c2226d78a922739632b5732dbaa48507f1380"
 # The prebuilt lane's digest tool pin (scripts/dev/regenerate-ebpf-prebuilt.sh
 # and scripts/gates/check-prebuilt-parity.sh read the same pin).
-B3SUM_VERSION="1.8.7"
 CHECK_ONLY=false
 
 case "${1:-}" in
@@ -114,8 +115,6 @@ TOOLCHAIN_OK=false
 COMPONENTS_OK=false
 LINKER_OK=false
 LINKER_RESOLVED=""
-B3SUM_OK=false
-B3SUM_RESOLVED=""
 
 probe_all() {
     TOOLCHAIN_OK=false
@@ -147,20 +146,6 @@ probe_all() {
         LINKER_RESOLVED="${LOCAL_BIN}/bpf-linker"
     fi
 
-    B3SUM_OK=false
-    B3SUM_RESOLVED=""
-    if command -v b3sum >/dev/null 2>&1; then
-        B3SUM_RESOLVED="$(command -v b3sum)"
-    elif [[ -x "${HOME}/.cargo/bin/b3sum" ]]; then
-        B3SUM_RESOLVED="${HOME}/.cargo/bin/b3sum"
-    fi
-    if [[ -n "${B3SUM_RESOLVED}" ]]; then
-        local b3_report
-        b3_report="$("${B3SUM_RESOLVED}" --version 2>/dev/null || echo unknown)"
-        if [[ "${b3_report}" == *"${B3SUM_VERSION}"* ]]; then
-            B3SUM_OK=true
-        fi
-    fi
     local reported
     reported="$("${LINKER_RESOLVED}" --version 2>/dev/null || echo "unknown")"
     if [[ "${reported}" == *"${BPF_LINKER_VERSION}"* ]]; then
@@ -180,13 +165,6 @@ report() {
         warn "bpf-linker: ${LINKER_RESOLVED} reports the wrong version (expected ${BPF_LINKER_VERSION})"
     else
         warn "bpf-linker: not on PATH"
-    fi
-    if [[ "${B3SUM_OK}" == true ]]; then
-        ok "b3sum ${B3SUM_VERSION}: ${B3SUM_RESOLVED}"
-    elif [[ -n "${B3SUM_RESOLVED}" ]]; then
-        warn "b3sum: ${B3SUM_RESOLVED} reports the wrong version (expected ${B3SUM_VERSION})"
-    else
-        warn "b3sum: not on PATH"
     fi
 }
 
@@ -284,7 +262,7 @@ probe_all
 report
 
 if [[ "${CHECK_ONLY}" == true ]]; then
-    if [[ "${TOOLCHAIN_OK}" == true && "${COMPONENTS_OK}" == true && "${LINKER_OK}" == true && "${B3SUM_OK}" == true ]]; then
+    if [[ "${TOOLCHAIN_OK}" == true && "${COMPONENTS_OK}" == true && "${LINKER_OK}" == true ]]; then
         exit 0
     fi
     die "--check: prerequisites not satisfied — run $0 (without --check) to install, and make sure ${LOCAL_BIN} and ${HOME}/.cargo/bin are on PATH."
@@ -307,22 +285,11 @@ if [[ "${LINKER_OK}" != true ]]; then
     CHANGED=true
 fi
 
-install_b3sum() {
-    ok "installing b3sum ${B3SUM_VERSION} (cargo install --locked — the pinned digest binary)..."
-    cargo install --locked --version "${B3SUM_VERSION}" b3sum ||
-        die "b3sum install failed — install it by hand: cargo install --locked --version ${B3SUM_VERSION} b3sum"
-}
-
-if [[ "${B3SUM_OK}" != true ]]; then
-    install_b3sum
-    CHANGED=true
-fi
-
 # ── Re-probe: verify what changed, then trust it ──────────────────────────
 if [[ "${CHANGED}" == true ]]; then
     probe_all
     report
-    if [[ "${TOOLCHAIN_OK}" != true || "${COMPONENTS_OK}" != true || "${LINKER_OK}" != true || "${B3SUM_OK}" != true ]]; then
+    if [[ "${TOOLCHAIN_OK}" != true || "${COMPONENTS_OK}" != true || "${LINKER_OK}" != true ]]; then
         die "prerequisites are still not satisfied — see the messages above."
     fi
 fi

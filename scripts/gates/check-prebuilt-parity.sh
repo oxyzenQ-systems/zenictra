@@ -20,11 +20,11 @@
 #   2. The staged object is a structurally sane ELF (magic + minimum
 #      size). A truncated object would embed garbage and fail at
 #      aya's load time instead of at build time.
-#   3. The manifest [[object]] row matches the file on disk (blake3
+#   3. The manifest [[object]] row matches the file on disk (sha256
 #      + size). A tampered or partially refreshed directory fails
 #      here instead of shipping an unaccounted artifact.
-#   4. The manifest's ebpf_tree_blake3 equals the blake3 over the
-#      LC_ALL=C byte-sorted (NUL-separated) b3sum listing of the
+#   4. The manifest's ebpf_tree_sha256 equals the SHA-256 over the
+#      LC_ALL=C byte-sorted (NUL-separated) sha256sum listing of the
 #      git-tracked ebpf/ files - the STALENESS killer: any change
 #      under ebpf/ (sources, locks, pins, target spec) changes the
 #      tree hash, and the gate fails until the lane is regenerated
@@ -50,13 +50,13 @@
 #      root Cargo.toml's version - the same triple the bump law
 #      holds everywhere else.
 #
-# The digest tool is the pinned reference b3sum (the bootstrap
-# installs it beside the build pair); a missing b3sum is a named
-# refusal, never a silent pass.
+# The digest tool is coreutils' own sha256sum (the owner's single
+# standard digest since night-critical-estate-2); a missing
+# sha256sum is a named refusal, never a silent pass.
 #
 # Usage: bash scripts/gates/check-prebuilt-parity.sh
 #
-# Platform: UNIX-only (uses git, b3sum, stat, od). Not for Windows
+# Platform: UNIX-only (uses git, sha256sum, stat, od). Not for Windows
 # cmd.exe.
 
 set -euo pipefail
@@ -78,7 +78,6 @@ for bin_dir in "${HOME}/.cargo/bin" "${HOME}/.local/bin"; do
 done
 export PATH
 
-B3SUM_VERSION="1.8.7"
 STAGED_OBJECT="ebpf-prebuilt/zenictra-tap.o"
 MANIFEST="ebpf-prebuilt/manifest.toml"
 
@@ -89,10 +88,9 @@ fail() {
 }
 
 # The digest tool gate: both the object row and the tree pin recompute
-# blake3 digests, so a wrong or missing b3sum is a hard refusal.
-B3SUM_REPORT="$(b3sum --version 2>/dev/null || true)"
-if ! printf '%s' "$B3SUM_REPORT" | grep -q "$B3SUM_VERSION"; then
-    fail "the digest tool is b3sum ${B3SUM_VERSION} and it is not on PATH ('${B3SUM_REPORT:-no answer}') - one command: ./scripts/dev/bootstrap-ebpf.sh"
+# SHA-256 digests, so a missing sha256sum is a hard refusal.
+if ! command -v sha256sum >/dev/null 2>&1; then
+    fail "the digest tool is sha256sum (coreutils) and it is not on PATH"
     echo ""
     echo "FAIL: $FAILED row(s) out of parity"
     exit 1
@@ -112,10 +110,10 @@ if [ "$FAILED" -eq 0 ]; then
         fail "the staged object is ${OBJECT_SIZE} bytes - too small to hold an ELF header"
 
     # -- Row 3: the manifest [[object]] row matches the file ----------
-    PIN_OBJ="$(awk -F'"' '/^blake3 = /{print $2; exit}' "$MANIFEST")"
+    PIN_OBJ="$(awk -F'"' '/^sha256 = /{print $2; exit}' "$MANIFEST")"
     PIN_SIZE="$(awk -F' = ' '/^size = /{print $2; exit}' "$MANIFEST")"
-    STAGED_SHA="$(b3sum "$STAGED_OBJECT" | awk '{print $1}')"
-    [ -n "$PIN_OBJ" ] || fail "the manifest carries no [[object]] blake3 pin"
+    STAGED_SHA="$(sha256sum "$STAGED_OBJECT" | awk '{print $1}')"
+    [ -n "$PIN_OBJ" ] || fail "the manifest carries no [[object]] sha256 pin"
     [ -n "$PIN_SIZE" ] || fail "the manifest carries no [[object]] size pin"
     if [ -n "$PIN_OBJ" ] && [ "$STAGED_SHA" != "$PIN_OBJ" ]; then
         fail "the staged object is not the pinned object bytes ($PIN_OBJ -> $STAGED_SHA) - a tampered or half-refreshed lane"
@@ -125,11 +123,11 @@ if [ "$FAILED" -eq 0 ]; then
     fi
 
     # -- Row 4: the tree pin is the staleness killer ------------------
-    TREE_NOW="$(git ls-files -z -- ebpf/ | LC_ALL=C sort -z | xargs -0 -r b3sum | b3sum | awk '{print $1}')"
-    PIN_TREE="$(awk -F'"' '/^ebpf_tree_blake3 = /{print $2; exit}' "$MANIFEST")"
-    [ -n "$PIN_TREE" ] || fail "the manifest carries no ebpf_tree_blake3 pin"
+    TREE_NOW="$(git ls-files -z -- ebpf/ | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | awk '{print $1}')"
+    PIN_TREE="$(awk -F'"' '/^ebpf_tree_sha256 = /{print $2; exit}' "$MANIFEST")"
+    [ -n "$PIN_TREE" ] || fail "the manifest carries no ebpf_tree_sha256 pin"
     if [ -n "$PIN_TREE" ] && [ "$TREE_NOW" != "$PIN_TREE" ]; then
-        fail "manifest ebpf_tree_blake3 lags the ebpf/ tree ($PIN_TREE -> $TREE_NOW) - regenerate: ./scripts/dev/regenerate-ebpf-prebuilt.sh"
+        fail "manifest ebpf_tree_sha256 lags the ebpf/ tree ($PIN_TREE -> $TREE_NOW) - regenerate: ./scripts/dev/regenerate-ebpf-prebuilt.sh"
     fi
 
     # -- Row 5: the phantom-pin killer --------------------------------

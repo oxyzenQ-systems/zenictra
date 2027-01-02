@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # OS: Linux only - zenictra is a Linux eBPF tool; no other OS is
-# supported (the object is a bpfel ELF; the recipe is git + b3sum +
-# coreutils).
+# supported (the object is a bpfel ELF; the recipe is git +
+# coreutils' sha256sum).
 #
 # regenerate-ebpf-prebuilt.sh (night-independent-4, the zylaxion
 # night-improve-25 lineage ported) - rebuild the tap object and
@@ -28,28 +28,28 @@
 # writer, reader-shaped gates, no second implementation of the
 # recipe.
 #
-# The manifest's ebpf_tree_blake3 recipe (the zylaxion
-# night-dragon-maintenance-0 shape):
+# The manifest's ebpf_tree_sha256 recipe (the zylaxion
+# night-dragon-maintenance-0 shape, re-cut on SHA-256):
 #
 #   git ls-files -z -- ebpf/ | LC_ALL=C sort -z \
-#     | xargs -0 -r b3sum | b3sum
+#     | xargs -0 -r sha256sum | sha256sum
 #
-# (the blake3 over the LC_ALL=C byte-sorted, NUL-separated b3sum
+# (the SHA-256 over the LC_ALL=C byte-sorted, NUL-separated sha256sum
 # listing of the git-tracked ebpf/ files - one "digest  path" line
 # per file, list hashed as a whole). The hashed listing carries each
 # file's path, so a content-preserving rename under ebpf/ still
 # stales the pin (the pin describes the tree, not just its content
 # multiset), and the NUL-separated -z pipeline is locale-proof and
-# newline-proof by construction. The digest algorithm is blake3: the
-# same 256-bit digest width the manifest pins, one algorithm across
-# the object pin and the tree pin, matching the release archive
-# lane's b3sum digests. The reference b3sum binary (crates.io
-# b3sum, installed at the pinned version by
-# scripts/dev/bootstrap-ebpf.sh) is the writer-side implementation.
+# newline-proof by construction. The digest algorithm is SHA-256
+# (coreutils' own sha256sum - the owner's single standard digest
+# since night-critical-estate-2): one algorithm across the object
+# pin, the tree pin, the evidence and asset manifests, and the
+# release archives. No tool needs installing; coreutils is the
+# writer-side implementation.
 #
 # Host-independence law (the zylaxion night-improve-25 lineage,
 # carried): the manifest pins are the TREE (a deterministic git
-# fact), the STAGED object's identity (blake3 + size), the toolchain
+# fact), the STAGED object's identity (sha256 + size), the toolchain
 # pin, and the version mirror. A fresh rebuild's bytes are
 # deliberately NOT compared against the pinned object -
 # byte reproducibility is a host property, and a foreign rebuild
@@ -70,21 +70,15 @@ cd "$(dirname "$0")/../.." # repo root
 # No interpreter this script spawns may leave bytecode beside it.
 export PYTHONDONTWRITEBYTECODE=1
 
-# The install locations are not on PATH in every invocation context
-# (the pre-commit hook and cron run non-login shells): the bootstrap
-# installs b3sum into ~/.cargo/bin (cargo install) and bpf-linker
-# into ~/.local/bin (the prebuilt musl release), so prepend both
-# before any probe - the same contract bootstrap-ebpf.sh applies to
-# its own invocations.
+# The install location of bpf-linker is not on PATH in every
+# invocation context (the pre-commit hook and cron run non-login
+# shells): the bootstrap installs it into ~/.local/bin (the prebuilt
+# musl release), so prepend it before any probe - the same contract
+# bootstrap-ebpf.sh applies to its own invocations.
 for bin_dir in "${HOME}/.cargo/bin" "${HOME}/.local/bin"; do
     [ -d "${bin_dir}" ] && PATH="${bin_dir}:${PATH}"
 done
 export PATH
-
-# The digest tool, needed by BOTH modes (the --check verdict
-# recomputes the tree and object pins). The reference b3sum binary,
-# pinned - the bootstrap installs it beside the build pair.
-B3SUM_VERSION="1.8.7"
 
 OBJECT_NAME="zenictra-tap"
 STAGED_OBJECT="ebpf-prebuilt/${OBJECT_NAME}.o"
@@ -116,17 +110,22 @@ toolchain_pin() {
     awk -F'"' '/^channel/{print $2; exit}' ebpf/rust-toolchain.toml
 }
 
-tree_blake3() {
-    git ls-files -z -- ebpf/ | LC_ALL=C sort -z | xargs -0 -r b3sum | b3sum | awk '{print $1}'
+# The lane's digest is SHA-256 (coreutils' own sha256sum, the
+# owner's single standard digest since night-critical-estate-2; the
+# former pinned b3sum lane is retired). The tree pin is the SHA-256
+# over the LC_ALL=C byte-sorted (NUL-separated) sha256sum listing of
+# the git-tracked ebpf/ files - one "digest  path" line per file,
+# the list hashed as a whole, newline-proof by construction.
+tree_sha256() {
+    git ls-files -z -- ebpf/ | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | awk '{print $1}'
 }
 
-# The b3sum gate runs before ANY mode: the --check verdict recomputes
-# the same pins the rewrite writes, so both need the pinned digest
-# tool. The fix message names the bootstrap, the one-command install.
-B3SUM_REPORT="$(b3sum --version 2>/dev/null || true)"
-if ! printf '%s' "$B3SUM_REPORT" | grep -q "$B3SUM_VERSION"; then
-    echo "the prebuilt lane's digest tool is b3sum ${B3SUM_VERSION} and it is not on PATH ('${B3SUM_REPORT:-no answer}')." >&2
-    echo "One command: ./scripts/dev/bootstrap-ebpf.sh (installs the toolchain pair plus the pinned b3sum)" >&2
+# The digest tool gate runs before ANY mode: the --check verdict
+# recomputes the same pins the rewrite writes, so both need
+# sha256sum. It is coreutils; a host without it is named, never
+# skipped.
+if ! command -v sha256sum >/dev/null 2>&1; then
+    echo "the prebuilt lane's digest tool is sha256sum (coreutils) and it is not on PATH." >&2
     exit 1
 fi
 
@@ -145,17 +144,17 @@ if [ "${1:-}" = "--check" ]; then
         exit 1
     }
 
-    TREE_NOW="$(tree_blake3)"
-    STAGED_SHA="$(b3sum "$STAGED_OBJECT" | awk '{print $1}')"
+    TREE_NOW="$(tree_sha256)"
+    STAGED_SHA="$(sha256sum "$STAGED_OBJECT" | awk '{print $1}')"
     STAGED_SIZE="$(stat -c %s "$STAGED_OBJECT")"
-    PIN_TREE="$(awk -F'"' '/^ebpf_tree_blake3 = /{print $2; exit}' "$MANIFEST")"
-    PIN_OBJ="$(awk -F'"' '/^blake3 = /{print $2; exit}' "$MANIFEST")"
+    PIN_TREE="$(awk -F'"' '/^ebpf_tree_sha256 = /{print $2; exit}' "$MANIFEST")"
+    PIN_OBJ="$(awk -F'"' '/^sha256 = /{print $2; exit}' "$MANIFEST")"
     PIN_SIZE="$(awk -F' = ' '/^size = /{print $2; exit}' "$MANIFEST")"
     PIN_TOOLCHAIN="$(awk -F'"' '/^toolchain = /{print $2; exit}' "$MANIFEST")"
     PIN_VERSION="$(awk -F'"' '/^version = /{print $2; exit}' "$MANIFEST")"
 
     [ "$TREE_NOW" = "$PIN_TREE" ] || {
-        echo "stale: manifest ebpf_tree_blake3 lags the ebpf/ tree ($PIN_TREE -> $TREE_NOW)"
+        echo "stale: manifest ebpf_tree_sha256 lags the ebpf/ tree ($PIN_TREE -> $TREE_NOW)"
         STALE=1
     }
     [ "$STAGED_SHA" = "$PIN_OBJ" ] || {
@@ -243,8 +242,8 @@ echo "building the tap object (${PIN}, bpf-linker ${BPF_LINKER_VERSION})..."
 }
 
 # -- The rewrite: stage the object, recompute every pin, write --------
-TREE_SHA="$(tree_blake3)"
-OBJ_SHA="$(b3sum "$BUILT_OBJECT" | awk '{print $1}')"
+TREE_SHA="$(tree_sha256)"
+OBJ_SHA="$(sha256sum "$BUILT_OBJECT" | awk '{print $1}')"
 OBJ_SIZE="$(stat -c %s "$BUILT_OBJECT")"
 GENERATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 VERSION="$(tree_version)"
@@ -260,32 +259,33 @@ cat >"$MANIFEST" <<EOF
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # zenictra prebuilt eBPF object manifest (night-independent-4, the
-# zylaxion night-improve-23 shape; schema 2 - the digest algorithm
-# is blake3). Regenerated ONLY by
+# zylaxion night-improve-23 shape; schema 3 - the digest algorithm
+# is SHA-256, coreutils' own sha256sum, since
+# night-critical-estate-2). Regenerated ONLY by
 # scripts/dev/regenerate-ebpf-prebuilt.sh - the one writer of the
 # lane; scripts/gates/check-prebuilt-parity.sh enforces the pins
 # through the same script's read-only --check verdict, and build.rs's
 # registry lane stages the object into a registry extract only (a
 # git checkout never reads this directory - its ebpf/ tree exists,
-# so the source-build lane wins). ebpf_tree_blake3 pins the exact
-# ebpf/ source tree the object was built from: the blake3 over the
-# LC_ALL=C byte-sorted (NUL-separated) b3sum listing of the
+# so the source-build lane wins). ebpf_tree_sha256 pins the exact
+# ebpf/ source tree the object was built from: the SHA-256 over the
+# LC_ALL=C byte-sorted (NUL-separated) sha256sum listing of the
 # git-tracked ebpf/ files - one "digest  path" line per file, list
 # hashed as a whole. The [contract] version is the version mirror
 # law: it must equal the root Cargo.toml and ebpf/Cargo.toml
 # versions, and the --check verdict fails when the three disagree.
 # These are the bytes a registry-install build embeds.
 
-schema = 2
+schema = 3
 generated = "${GENERATED}"
 toolchain = "${PIN}"
 bpf_linker = "${BPF_LINKER_VERSION}"
-ebpf_tree_blake3 = "${TREE_SHA}"
+ebpf_tree_sha256 = "${TREE_SHA}"
 built_by = "${BUILT_BY}"
 
 [[object]]
 name = "${OBJECT_NAME}"
-blake3 = "${OBJ_SHA}"
+sha256 = "${OBJ_SHA}"
 size = ${OBJ_SIZE}
 
 [contract]
@@ -297,6 +297,6 @@ attach_targets = [${ATTACH_TARGETS}]
 version = "${VERSION}"
 EOF
 
-echo "staged: ${STAGED_OBJECT} (${OBJ_SIZE} bytes, blake3 ${OBJ_SHA})"
+echo "staged: ${STAGED_OBJECT} (${OBJ_SIZE} bytes, sha256 ${OBJ_SHA})"
 echo "manifest: ${MANIFEST} (tree ${TREE_SHA}, version ${VERSION})"
 echo "in sync: the prebuilt lane now describes the ebpf/ tree it was built from"

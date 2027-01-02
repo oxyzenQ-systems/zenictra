@@ -71,7 +71,7 @@ autobenches = false
 #      ebpf/ is therefore DELIBERATELY not listed: its AGPL source
 #      rides the git checkout and the GitHub release archives, while
 #      ebpf-prebuilt/ carries the maintainer-built tap object and its
-#      provenance manifest (the tree, toolchain, and blake3 pins —
+#      provenance manifest (the tree, toolchain, and sha256 pins —
 #      scripts/gates/check-prebuilt-parity.sh enforces them on every
 #      push), so build.rs's registry lane stages a complete object on
 #      a plain stable toolchain and `cargo install zenictra` builds
@@ -154,6 +154,13 @@ unexpected_cfgs = { level = "allow", check-cfg = ['cfg(kani)'] }
 # one seat every cargo invocation reads; the workflows carry no
 # per-lane RUSTFLAGS to drift out of sync with it.
 warnings = "deny"
+
+[build-dependencies]
+# The build script's one digest dependency (night-critical-estate-2):
+# the registry lane verifies the staged eBPF object against the
+# prebuilt manifest's SHA-256 pin, and the owner-mark record carries
+# a trailing SHA-256 — the same sha2 crate the runtime hashes with.
+sha2 = "0.11"
 
 [dependencies]
 # The userspace half of the pure-Rust eBPF stack (the zylaxion

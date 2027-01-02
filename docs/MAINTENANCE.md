@@ -176,9 +176,11 @@ ledger. Never tighten by wish; never leave a measured breach red.
 
 ## The pin tables
 
-Three supply-chain tables are the ONLY legal way their artifacts
-change, each change with a documented cause: the b3sum version in
-release.yml, the pinned b3sum binary in gate-keepers.yml (the
-evidence hash lane's CLI, sha256-pinned), and the kernel pins in
-supermassive-e2e.yml. Everything else rides the lockfiles and the
-freshness sweep.
+The supply-chain tables are the ONLY legal way their artifacts
+change, each change with a documented cause: the kernel pins in
+supermassive-e2e.yml, and every GitHub Action in every workflow at a
+full reviewed commit SHA (gate-keepers section 9 sweeps the pins).
+The digest lanes need no table: every manifest in the tree is
+SHA-256 from coreutils' own sha256sum since night-critical-estate-2,
+so there is no digest binary to pin. Everything else rides the
+lockfiles and the freshness sweep.

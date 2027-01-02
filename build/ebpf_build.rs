@@ -41,7 +41,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use super::blake3;
+use sha2::Digest as _;
 
 /// The pinned bpf-linker release the nested build links with — the
 /// validated pair with the nightly pin.
@@ -155,11 +155,11 @@ pub(super) fn stage_source_built(manifest_dir: &Path) {
 /// The registry lane: stage the maintainer-built object from
 /// ebpf-prebuilt/ (no ebpf/ tree exists in a registry extract —
 /// cargo's package walk cannot carry the nested package). Verifies
-/// what a dependency-free build script can — the manifest's size
-/// pin and the bytes' ELF structure — and refuses loud otherwise;
-/// the hash pins are the committed-time law
-/// (scripts/gates/check-prebuilt-parity.sh, run by the wholesale
-/// gate on every push).
+/// what the build script can — the manifest's size pin, the
+/// object's SHA-256 pin (coreutils-standard sha2), and the bytes'
+/// ELF structure — and refuses loud otherwise; the tree pin is the
+/// committed-time law (scripts/gates/check-prebuilt-parity.sh, run
+/// by the wholesale gate on every push).
 pub(super) fn stage_prebuilt(manifest_dir: &Path) {
     println!("cargo:rerun-if-changed={PREBUILT_OBJECT}");
     println!("cargo:rerun-if-changed={PREBUILT_MANIFEST}");
@@ -174,12 +174,12 @@ pub(super) fn stage_prebuilt(manifest_dir: &Path) {
             manifest.display()
         )
     });
-    // The [[object]] row for the tap: name, blake3, size. The size
-    // pin is what the build can verify without dependencies; the
-    // blake3 pin is parsed alongside it so a truncated manifest row
-    // is loud here too (the committed-time gate enforces the value).
+    // The [[object]] row for the tap: name, sha256, size. Both pins
+    // are verified below (the sha2 crate is the build script's one
+    // digest dependency), so a truncated manifest row and a staged
+    // copy that does not match its pin are both loud here.
     let mut pinned_size: Option<u64> = None;
-    let mut pinned_blake3 = String::new();
+    let mut pinned_sha256 = String::new();
     let mut in_object_row = false;
     for line in manifest_text.lines() {
         let trimmed = line.trim();
@@ -197,13 +197,13 @@ pub(super) fn stage_prebuilt(manifest_dir: &Path) {
         if let Some(rest) = trimmed.strip_prefix("size = ") {
             pinned_size = rest.trim().parse::<u64>().ok();
         }
-        if let Some(rest) = trimmed.strip_prefix("blake3 = ") {
-            pinned_blake3 = rest.trim().trim_matches('"').to_string();
+        if let Some(rest) = trimmed.strip_prefix("sha256 = ") {
+            pinned_sha256 = rest.trim().trim_matches('"').to_string();
         }
     }
-    if pinned_blake3.is_empty() || pinned_size.is_none() {
+    if pinned_sha256.is_empty() || pinned_size.is_none() {
         panic!(
-            "{} carries no complete [[object]] row (name/blake3/size) — the prebuilt lane's \
+            "{} carries no complete [[object]] row (name/sha256/size) — the prebuilt lane's \
              provenance is broken; regenerate it: ./scripts/dev/regenerate-ebpf-prebuilt.sh",
             manifest.display()
         )
@@ -227,17 +227,16 @@ pub(super) fn stage_prebuilt(manifest_dir: &Path) {
             data.len()
         );
     }
-    // The blake3 pin, verified HERE now that the build lane carries
-    // its own dependency-free blake3 (night-dragon-maintenance-0):
-    // the registry extract's staged copy must hash to exactly the
-    // manifest's object pin — the committed-time gate
+    // The SHA-256 pin, verified here through the standard sha2
+    // crate: the registry extract's staged copy must hash to exactly
+    // the manifest's object pin — the committed-time gate
     // (scripts/gates/check-prebuilt-parity.sh) enforces the pin at
     // commit time, this enforces it at build time, and the two can
     // never disagree about the same bytes.
-    let computed = blake3::blake3_hex(&data);
-    if computed != pinned_blake3 {
+    let computed = hex32(&sha2::Sha256::digest(&data));
+    if computed != pinned_sha256 {
         panic!(
-            "{} hashes to b3:{computed} but the manifest pins b3:{pinned_blake3} — the \
+            "{} hashes to sha256:{computed} but the manifest pins sha256:{pinned_sha256} — the \
              staged copy does not match its own provenance; regenerate the lane: \
              ./scripts/dev/regenerate-ebpf-prebuilt.sh",
             staged.display()
@@ -433,4 +432,13 @@ fn validate_ebpf_object(data: &[u8]) -> Result<(), String> {
         ));
     }
     Ok(())
+}
+
+/// Lowercase hex for the object pin's comparison and panic text.
+fn hex32(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push_str(&format!("{byte:02x}"));
+    }
+    out
 }
