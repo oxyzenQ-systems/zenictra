@@ -88,7 +88,10 @@ fn version_body_with(executable_digest: Result<String, String>) -> String {
         Ok(hex) => hex,
         Err(why) => format!("unavailable: {why}"),
     };
-    let mut body = String::new();
+    // The blank line under the tagline: the identity card's header
+    // block and its field block are two distinct blocks (the owner's
+    // final UX spec).
+    let mut body = String::from("\n");
     for (label, value) in [
         ("Build:", build::build_label()),
         ("Commit:", build::build_hash().to_string()),
@@ -105,10 +108,12 @@ fn version_body_with(executable_digest: Result<String, String>) -> String {
     body.push_str(&crate::output::row("Source:", identity::REPOSITORY));
     body.push_str(&crate::output::row("Binary SHA-256:", &digest));
     // The copyright is the ABSOLUTE bottom of the report (the owner's
-    // final micro-correction): the last line, the exact masterclass
-    // form, and nothing may follow it.
-    body.push_str(identity::COPYRIGHT_LINE);
-    body.push('\n');
+    // final UX spec): the `Copyright:` row, the value derived from the
+    // canonical masterclass constant, and nothing may follow it.
+    body.push_str(&crate::output::row(
+        "Copyright:",
+        identity::copyright_value(),
+    ));
     body
 }
 

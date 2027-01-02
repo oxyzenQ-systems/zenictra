@@ -54,6 +54,17 @@ pub const PUBLISHER: &str = "oxyzenQ-systems";
 /// this exact string.
 pub const COPYRIGHT_LINE: &str = "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)";
 
+/// The copyright VALUE for the version report's row: the masterclass
+/// line without its `Copyright ` prefix — derived, never maintained
+/// twice, so the report's final row and the embedded record's
+/// copyright field cannot drift apart.
+#[must_use]
+pub fn copyright_value() -> &'static str {
+    COPYRIGHT_LINE
+        .strip_prefix("Copyright ")
+        .expect("COPYRIGHT_LINE keeps the masterclass Copyright prefix")
+}
+
 /// The author's display name: the first manifest author with the
 /// `<email>` bracketed address stripped (`rezky_nightky (oxyzenQ)`
 /// from `rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>`). The whole

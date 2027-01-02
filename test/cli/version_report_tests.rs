@@ -46,10 +46,7 @@ fn version_report_carries_the_identity_line_contract() {
         let count = body.matches(&row).count();
         assert_eq!(count, 1, "row must appear exactly once: {row:?}");
     }
-    for line in [
-        "License:",
-        "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)",
-    ] {
+    for line in ["License:", "Copyright:"] {
         let count = body.lines().filter(|l| l.contains(line)).count();
         assert_eq!(count, 1, "line must appear exactly once: {line}");
     }
@@ -84,7 +81,7 @@ fn version_report_carries_the_identity_line_contract() {
         position("License:"),
         position("Source:"),
         position("Binary SHA-256:"),
-        position("Copyright (c) "),
+        position("Copyright:"),
     ];
     assert!(
         order.windows(2).all(|w| w[0] < w[1]),
@@ -114,7 +111,13 @@ fn version_report_identity_lines_come_from_the_canonical_module() {
         "Source:",
         crate::info::identity::REPOSITORY
     )));
-    assert!(body.contains(crate::info::identity::COPYRIGHT_LINE));
+    // The final row's value is DERIVED from the canonical masterclass
+    // constant - the record's field and the report's last row cannot
+    // drift apart.
+    assert!(body.contains(&crate::output::row(
+        "Copyright:",
+        crate::info::identity::copyright_value()
+    )));
     assert!(body.contains(&crate::output::row(
         "License:",
         crate::info::identity::LICENSE_SPDX
@@ -195,21 +198,33 @@ fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
 fn copyright_is_the_final_line_of_the_report() {
     let body = version_body_with(fixture_digest());
     let last = body.trim_end().lines().last().expect("a line");
-    assert_eq!(last, "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)");
-    assert_eq!(last, COPYRIGHT_LINE);
+    assert_eq!(
+        last,
+        "Copyright:      (c) 2025-2027 rezky_nightky (oxyzenQ)"
+    );
+    assert_eq!(
+        last,
+        crate::output::row("Copyright:", crate::info::identity::copyright_value()).trim_end()
+    );
     // The printed shape: the print site trims the body's trailing
     // newline and adds one, so the terminal's last line is the
-    // copyright exactly.
+    // Copyright row exactly.
     let printed = format!(
         "{}\n{}\n",
         "header",
         version_body_with(fixture_digest()).trim_end_matches('\n')
     );
-    assert!(printed.trim_end().ends_with(COPYRIGHT_LINE));
+    assert!(printed.trim_end().ends_with(last));
+    // The header block and the field block are separated by one blank
+    // line (the owner's identity-card spec).
+    assert!(body.starts_with('\n'));
 }
 
-/// The masterclass form — ONE contiguous literal, no colon after the
-/// Copyright word — and the canonical identity module's own constant.
+/// The embedded record's copyright field keeps the masterclass form —
+/// ONE contiguous literal, no colon after the Copyright word — the
+/// canonical identity module's own constant; the report's final row
+/// derives its `Copyright:` value from the same constant, so the two
+/// cannot drift.
 #[test]
 fn copyright_line_is_the_masterclass_form() {
     assert_eq!(
@@ -224,6 +239,10 @@ fn copyright_line_is_the_masterclass_form() {
         &COPYRIGHT_LINE,
         &crate::info::identity::COPYRIGHT_LINE
     ));
+    assert_eq!(
+        crate::info::identity::copyright_value(),
+        "(c) 2025-2027 rezky_nightky (oxyzenQ)"
+    );
 }
 
 /// The body is plain text — color wraps are the print site's

@@ -421,15 +421,11 @@ jobs:
           # per fact, the label padded to fifteen columns — so the
           # labeled rows are matched as whole rows with any padding,
           # and the free-standing lines as fixed strings.
-          for expected in \
-            "zenictra: v${VERSION}" \
-            "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)"; do
-            if ! printf '%s\n' "${REPORT}" | grep -Fq -e "${expected}"; then
-              echo "::error::Expected '${expected}' in -V"
-              printf '%s\n' "${REPORT}"
-              exit 1
-            fi
-          done
+          if ! printf '%s\n' "${REPORT}" | grep -Fq -e "zenictra: v${VERSION}"; then
+            echo "::error::Expected 'zenictra: v${VERSION}' in -V"
+            printf '%s\n' "${REPORT}"
+            exit 1
+          fi
           for row in \
             "^Build:[[:space:]]+pro-${PLATFORM}\$" \
             "^Commit:[[:space:]]+[0-9a-f]{7,}(-dirty)?\$" \
@@ -441,13 +437,21 @@ jobs:
             "^Publisher:[[:space:]]+oxyzenQ-systems\$" \
             "^License:[[:space:]]+AGPL-3\.0-only OR LicenseRef-Commercial\$" \
             "^Source:[[:space:]]+https://github\.com/oxyzenQ-systems/zenictra\$" \
-            "^Binary SHA-256:[[:space:]]+[0-9a-f]{64}\$"; do
+            "^Binary SHA-256:[[:space:]]+[0-9a-f]{64}\$" \
+            "^Copyright:[[:space:]]+\(c\) 2025-2027 rezky_nightky \(oxyzenQ\)\$"; do
             if ! printf '%s\n' "${REPORT}" | grep -Eq -e "${row}"; then
               echo "::error::Expected a row matching '${row}' in -V"
               printf '%s\n' "${REPORT}"
               exit 1
             fi
           done
+          # The copyright is the ABSOLUTE bottom of the report: the
+          # last line, the Copyright row, nothing after it.
+          LAST="$(printf '%s\n' "${REPORT}" | tail -n 1)"
+          if ! printf '%s\n' "${LAST}" | grep -Eq -e "^Copyright:[[:space:]]+\(c\) 2025-2027 rezky_nightky \(oxyzenQ\)\$"; then
+            echo "::error::the -V report must end with the Copyright row - got: ${LAST}"
+            exit 1
+          fi
           # No verdict wording may ride the identity surfaces: the
           # report attributes, it never certifies.
           if printf '%s\n' "${REPORT}" | grep -Eq 'Official Build|Depth-matrix|AUTHENTIC|TAMPERED'; then
