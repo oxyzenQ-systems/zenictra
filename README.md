@@ -392,7 +392,7 @@ measured crate graph in
 - `assets/` — the shipped assets: the frozen master logo (the
   identity, under
   [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md)),
-  its three-lane integrity sidecars, the release-signing trust
+  its SHA-256 integrity sidecar, the release-signing trust
   anchors, and the config example.
 - `IP-EVIDENCE/` — the master identity's provenance record: the
   raw pick, the selected master's byte-identical twin, the human
@@ -516,8 +516,9 @@ What the two surfaces do, and do not, establish: they attribute
 the binary to its owner (the identity is embedded in an allocated
 ELF section, `.oxyzenq.owner`) and print the SHA-256 of the running
 executable — a fingerprint to compare against the published
-`SHA256SUMS`. They cannot prove who built the file; that is the
-published checksum and the GitHub artifact attestation's business,
+archive's `.sha256sum` sidecar. They cannot prove who built the
+file; that is the published signature, the checksum, and the GitHub
+artifact attestation's business,
 and the contract is written once in
 [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md). A registry install
 (`cargo install zenictra`) is a local build: its identity surfaces
@@ -1562,13 +1563,16 @@ named facts, never a mood.
 ## Release verification
 
 A downloaded binary is verified against records it cannot forge —
-the commands and the pinned fingerprint live in
+the commands and the pinned fingerprints live in
 [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md). The release tag is
 signed by the owner's pinned GPG key and the release workflow
-refuses anything else; the archive ships with a `SHA256SUMS`
-manifest and a GitHub artifact attestation over the archive and the
-manifest (`gh attestation verify`, online), and `sha256sum -c
-SHA256SUMS` (offline). The binary's own `-V` and `sig` state its
+refuses anything else; every archive ships with its `.sha256sum`
+sidecar and a detached GPG signature by the owner's pinned
+release-signing subkey (`.asc`), both verified by the release
+workflow before publishing, plus a GitHub artifact attestation over
+the archive. The consumer checks are `gpg --verify` and
+`sha256sum --check` (offline) and `gh attestation verify` (online).
+The binary's own `-V` and `sig` state its
 identity and the SHA-256 of the running executable — attribution,
 never a self-issued authenticity verdict. The reproducible rebuild
 recipe ([scripts/release/repro-build.sh](scripts/release/repro-build.sh))

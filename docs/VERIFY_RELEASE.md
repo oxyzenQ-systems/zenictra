@@ -4,11 +4,12 @@
 -->
 # Verifying Release Artifacts
 
-Every zenictra release ships one archive, one checksum manifest
-(`SHA256SUMS`), and a GitHub artifact attestation over both. The
-trust chain is short and entirely external to the binary:
+Every zenictra release ships one archive with two companions — its
+SHA-256 sidecar and its GPG detached signature — plus a GitHub
+artifact attestation over the archive. The trust chain is short and
+entirely external to the binary:
 
-    owner-signed GPG release tag
+    owner-signed GPG release tag (the owner's primary key)
         |
     v
     release workflow verifies the tag signature and its commit
@@ -17,9 +18,9 @@ trust chain is short and entirely external to the binary:
     pinned toolchain, locked dependencies, the project's gates
         |
     v
-    release build  ->  SHA256SUMS over the final archive
-        |
-    v
+    release build  ->  <archive>.sha256sum over the final archive
+        |               <archive>.asc (GPG, the dedicated release-signing subkey)
+        v
     GitHub artifact attestation (actions/attest, OIDC-bound)
         |
     v
@@ -54,39 +55,70 @@ ships: the binary, the LICENSE, and the README.md, at archive root,
 every member owned root:root by number (`tar --numeric-owner -tvf
 <archive>` reads it back) — nothing else.
 
-| Companion file | What it is |
+Three files publish together for every release, and all three are
+required:
+
+| File | What it is |
 | --- | --- |
-| `SHA256SUMS` | the archive's SHA-256, written by coreutils' `sha256sum` over the final archive |
-| artifact attestation | not a download: a signed provenance record GitHub stores for the archive and for `SHA256SUMS`, bound to this repository and to `.github/workflows/release.yml` |
+| `zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz` | the release archive |
+| `zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.sha256sum` | the archive's SHA-256 and its basename, written by coreutils' `sha256sum` over the final archive |
+| `zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.asc` | a GPG detached ASCII-armored signature over that same archive, made by the owner's dedicated release-signing subkey |
 
-SHA-256 is the project's single digest. Earlier releases carried
-three checksum lanes per archive (SHA-512, BLAKE3, SHAKE256) and a
-GPG-signed tarball cut by a key held in CI; both are retired since
-night-critical-estate-2 — the same bytes verified three ways proved
-nothing once, and the owner's private key never belongs in CI. The
-historical sidecars on those releases remain valid for the files
-they shipped with.
+The artifact attestation is not a download: it is a signed provenance
+record GitHub stores for the archive and for its checksum sidecar,
+bound to this repository and to `.github/workflows/release.yml`.
 
-## Verify a checksum
+SHA-256 is the project's single digest; earlier releases carried
+three checksum lanes per archive (SHA-512, BLAKE3, SHAKE256), retired
+since night-critical-estate-2, and their sidecars remain valid for
+the files they shipped with. The archive signature is mandatory: the
+release workflow fails when the signing key is missing, does not
+match its pinned fingerprint, or cannot sign — there is no
+unsigned release.
 
-    sha256sum -c SHA256SUMS
+## Verify the GPG signature
 
-The manifest names the archive by its file name, so run it in the
-directory that holds both files. A mismatch means the archive is
-not the one the release workflow hashed.
+The archive is signed with the maintainer's dedicated release-signing
+subkey (SIGN-CI), under the same primary key as the release tag. The
+identities are pinned in this repository:
 
-## Verify the provenance (recommended)
+- primary key fingerprint: `42A3798A67CAA831A6B3A9269877FF11433117A3`
+- release-signing subkey: `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`
+  (ed25519, sign-only)
+- public key: `assets/gpg/maintainer-9877FF11433117A3.asc`
+
+Import the public key from this repository and verify the signature
+against the archive it names:
+
+    gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
+    gpg --verify zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.asc \
+        zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz
+
+The output must report a good signature and name the SIGN-CI subkey
+`04A4E2E83F008DB5EDD3E3C8FE651912005874A7` as the signing key (the
+primary fingerprint shown is `42A3 798A 67CA A831 A6B3  A926 9877
+FF11 4331 17A3`). A signature naming anything else is not this
+project's signature — report it. The release workflow verifies every
+`.asc` the same way, with this public key, before anything uploads.
+
+## Verify the checksum
+
+    sha256sum --check zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.sha256sum
+
+The sidecar names the archive by its basename, so run it in the
+directory that holds both files. A mismatch means the archive is not
+the one the release workflow hashed.
+
+## Verify the provenance (recommended, beside the signature)
 
 The checksum proves the bytes match what the workflow recorded. The
 attestation proves **which workflow, on which commit, in which
 repository** produced the record — and GitHub signs that record with
-a short-lived certificate bound to the workflow run. Verify both the
-archive and the manifest with the GitHub CLI:
+a short-lived certificate bound to the workflow run. It complements
+the GPG signature; it does not replace it. Verify the archive with
+the GitHub CLI:
 
     gh attestation verify ./zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz \
-      --repo oxyzenQ-systems/zenictra \
-      --signer-workflow .github/workflows/release.yml
-    gh attestation verify ./SHA256SUMS \
       --repo oxyzenQ-systems/zenictra \
       --signer-workflow .github/workflows/release.yml
 
@@ -122,8 +154,11 @@ The release workflow imports that public key into an isolated
 keyring, requires the tag to be an annotated tag whose OpenPGP
 signature verifies (`GOODSIG` and `VALIDSIG` in gpg's status
 protocol) under that primary fingerprint, and requires the tag to
-point at the commit it is building. The owner's private key is never
-in CI: the tag is cut at the owner's console. You can perform the
+point at the commit it is building. The owner's primary private key
+is never in CI: the tag is cut at the owner's console. The one key
+the workflow holds is the dedicated release-signing subkey, in an
+isolated keyring inside the build job alone, to sign the archive
+(the "Verify the GPG signature" section above). You can perform the
 same check yourself against a checkout of the release tag:
 
     gpg --import assets/gpg/maintainer-9877FF11433117A3.asc

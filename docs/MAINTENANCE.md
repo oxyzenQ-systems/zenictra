@@ -157,15 +157,24 @@ answers the question you are asking.
    Release lane refuses a lightweight or unsigned tag, a tag whose
    signature does not verify under the pinned primary fingerprint
    (`assets/gpg/pinned-maintainer-fpr.txt`), and a tag that does not
-   point at the commit it builds. Your private key never enters CI.
+   point at the commit it builds. Your primary private key never
+   enters CI.
 4. The Release lane builds the v3 static-musl artifact (the one
    musl leg — the shipping shape is fully static, no glibc floor),
-   writes `SHA256SUMS` over the final archive, verifies the binary's
-   own identity surfaces and its embedded owner mark, and — in the
-   release job alone — mints the artifact attestation over the
-   archive and the manifest and verifies it with the GitHub CLI; the
-   release job then asserts the inventory, ships the draft, and
-   publishes.
+   verifies the binary's own identity surfaces and its embedded
+   owner mark, writes the archive's `.sha256sum` sidecar, and signs
+   the archive with the dedicated release-signing subkey — the
+   `GPG_SUBKEY_SEC` / `GPG_SUBKEY_PW` repository secrets, imported
+   into an isolated keyring in the build job alone and checked
+   against their pinned fingerprint. A missing secret, a wrong
+   fingerprint, or a failed signature fails the release: there is
+   no unsigned release. The release job verifies every `.asc` with
+   the tracked public key, mints the artifact attestation over the
+   archive and its sidecar, verifies it with the GitHub CLI, asserts
+   the three-file inventory per archive, ships the draft, and
+   publishes. The signing steps' local proof is
+   `scripts/dev/dryrun-release-signing.sh` (a throwaway subkey, ten
+   cases, nothing published).
 5. The crates-io lane waits for the whole board to be green, runs
    the 413 size gate, probes the registry for idempotency, and
    publishes with the token secret.

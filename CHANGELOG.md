@@ -7126,15 +7126,22 @@ green, zero skips — tap lifecycle, injected letters (median latency
   lockfile fingerprint, the BLAKE3 chain over the attestation log
   (the kernel's admission seal per attach stays, now a v3 record),
   the three-lane checksum manifests (one `SHA256SUMS` each for the
-  evidence record, the assets, and the release), the pinned b3sum
-  tool everywhere, and the blake3 dependency; the settings seal's
-  SHA-256 delegates to the standard sha2 crate.
+  evidence record and the assets, one per-archive sidecar for the
+  release), the pinned b3sum tool everywhere, and the blake3
+  dependency; the settings seal's SHA-256 delegates to the standard
+  sha2 crate.
 - The release lane verifies an annotated, GPG-signed tag under the
   owner's pinned primary fingerprint, bound to the built commit;
-  ships one `SHA256SUMS`; mints a GitHub artifact attestation over
-  the archive and the manifest in the release job alone and verifies
+  writes each archive's `.sha256sum` sidecar and signs the archive
+  with the dedicated release-signing subkey in the build job (the
+  subkey's fingerprint is pinned; a missing secret, a wrong
+  fingerprint, or a failed signature fails the release — there is
+  no unsigned release); mints a GitHub artifact attestation over
+  the archive and its sidecar in the release job alone and verifies
   it with the GitHub CLI before publishing. The CI-side GPG signing
-  step is gone with the secrets it consumed.
+  step keeps its secrets and its mandate: `GPG_SUBKEY_SEC` and
+  `GPG_SUBKEY_PW` sign every release archive, and the release job
+  verifies every `.asc` with the tracked public key.
 
 ### night-critical-estate-1 (2027-01-02) — the Kani lane split by estate, the proof lanes ride their subjects, the seat battery's failures name themselves
 

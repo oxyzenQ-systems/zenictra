@@ -55,9 +55,8 @@ docs/audit-night-critical-estate-2.md.
    hand-written implementations, the build-time GPG engine, the
    tap-object stamp the loader refused on (a hex string in the same
    binary), the lockfile fingerprint nothing read, the BLAKE3 chain
-   over the attestation log, the three-lane checksum manifests, and
-   the CI-side GPG signing that imported a private key into a
-   workflow. The blake3 dependency is gone; the hand-rolled SHA-256
+   over the attestation log, and the three-lane checksum manifests.
+   The blake3 dependency is gone; the hand-rolled SHA-256
    in the settings seal delegates to the standard sha2 crate.
    Instrument: the mutation proofs recorded in the audit (each
    retired gate's replacement caught its planted fault), the full
@@ -66,8 +65,14 @@ docs/audit-night-critical-estate-2.md.
    verifies an annotated, GPG-signed tag under the owner's pinned
    primary fingerprint and binds it to the built commit (six live
    cases with a throwaway key: one pass, five named refusals),
-   writes one `SHA256SUMS`, mints a GitHub artifact attestation over
-   the archive and the manifest in the release job alone, and
+   writes each archive's `.sha256sum` sidecar and signs the archive
+   with the dedicated release-signing subkey in the build job alone
+   (the subkey's fingerprint is pinned; a missing secret, a wrong
+   fingerprint, or a failed signature fails the release — ten live
+   cases with a throwaway subkey in
+   scripts/dev/dryrun-release-signing.sh), and in the release job
+   verifies every `.asc` with the tracked public key, mints a
+   GitHub artifact attestation over the archive and its sidecar, and
    verifies it with the GitHub CLI before publishing. Instrument:
    the release workflow's own steps; the consumer's recipe in
    docs/VERIFY_RELEASE.md.
