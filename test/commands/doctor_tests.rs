@@ -23,6 +23,7 @@ fn healthy_facts() -> DoctorFacts {
         uinput_writable: true,
         uinput_error: None,
         retired: Vec::new(),
+        systemd: false,
         tap: TapState::Complete,
     }
 }
@@ -45,6 +46,7 @@ fn refusing_facts() -> DoctorFacts {
             "No such file or directory (os error 2)".to_string(),
         )),
         retired: Vec::new(),
+        systemd: false,
         tap: TapState::Absent,
     }
 }
@@ -66,6 +68,7 @@ fn beyond_tested_facts() -> DoctorFacts {
         uinput_writable: true,
         uinput_error: None,
         retired: Vec::new(),
+        systemd: false,
         tap: TapState::Complete,
     }
 }
@@ -375,6 +378,10 @@ fn the_retired_plumbing_is_named_with_its_removal_recipe() {
         "/etc/systemd/system/zenictra-handover.path",
         "/etc/systemd/system/zenictra-handover.service",
     ];
+    // The recipe carries its unit step only under systemd; the fact
+    // is collected, never probed inside the render (the admission
+    // law: the render stays pure, so miri can run it).
+    facts.systemd = true;
     let (text, ok) = render_report(&facts, false);
     assert!(
         ok,

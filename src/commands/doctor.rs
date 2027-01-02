@@ -110,6 +110,9 @@ struct DoctorFacts {
     /// machine (night-latenight-1) — dead weight `doctor` names with
     /// its removal recipe. Empty on a clean machine.
     retired: Vec<&'static str>,
+    /// systemd is PID 1 here (the removal recipe's unit step applies
+    /// only then). A collected fact, never a probe inside the render.
+    systemd: bool,
     /// The tap's live pin state.
     tap: TapState,
 }
@@ -155,6 +158,7 @@ fn collect_facts() -> DoctorFacts {
     // The retired plumbing, read-only: what a pre-v81 install left
     // behind is named, never assumed gone.
     let retired = grant_node::retired_plumbing();
+    let systemd = grant_node::systemd_is_pid1();
     let tap = if pin::all_pins_present() {
         TapState::Complete
     } else if pin::any_pin_present() {
@@ -173,6 +177,7 @@ fn collect_facts() -> DoctorFacts {
         uinput_writable,
         uinput_error,
         retired,
+        systemd,
         tap,
     }
 }
@@ -457,10 +462,7 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
         warnings.push(bullet);
     }
     if !facts.retired.is_empty() {
-        warnings.push(grant_node::retired_remedy(
-            &facts.retired,
-            grant_node::systemd_is_pid1(),
-        ));
+        warnings.push(grant_node::retired_remedy(&facts.retired, facts.systemd));
     }
     if !warnings.is_empty() {
         out.push('\n');
