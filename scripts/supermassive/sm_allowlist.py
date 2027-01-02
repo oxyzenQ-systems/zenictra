@@ -124,10 +124,12 @@ _OPEN_CATEGORIES: dict[str, tuple[str, ...]] = {
 #   handover's io, the exit lane, plus the loader bring-up every
 #   static-pie binary rides. night-latenight-1 adds the /dev/uinput
 #   grant's own lane: the ACL record's getxattr/setxattr, and the
-#   verification child — one fork (clone or clone3, the libc's
-#   spelling), the identity ladder (setgroups, setfsgid, setfsuid),
-#   the child's open/close of the node (already core), and wait4.
-#   The child's whole life is those calls and _exit.
+#   verification child — one fork (the raw fork syscall on the
+#   musl binary the micro-VM runs, clone or clone3 on glibc — the
+#   first live runs' two catches), the identity ladder (setgroups,
+#   setfsgid, setfsuid), the child's open/close of the node (already
+#   core), and wait4. The child's whole life is those calls and
+#   _exit.
 # on: the pin reads (openat), the config seed save (the first-run
 #   plant or the load of the existing), the gate write (bpf map
 #   update through the pinned control map), the signal arm
@@ -183,7 +185,8 @@ _CORE: dict[str, tuple[str, ...]] = {
         "clock_nanosleep",
         # the cap/permission probes the loader's refusal lanes ride
         "capget", "capset", "prctl",
-        "getxattr", "setxattr", "clone", "clone3", "setgroups", "setfsgid", "setfsuid", "wait4",
+        "getxattr", "setxattr", "fork", "clone", "clone3", "setgroups", "setfsgid",
+        "setfsuid", "wait4",
     ),
     "on": (
         # the bring-up vocabulary every verb rides (the exec lane,
