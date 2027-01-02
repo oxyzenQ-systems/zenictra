@@ -71,6 +71,18 @@ def planted_log(lines: str) -> str:
 def main() -> int:
     # ── The record reader ────────────────────────────────────────
     healthy = planted_log(
+        "v3 2026-12-28T00:00:00.000Z 089badd "
+        + "a" * 64
+        + " fentry 0123456789abcdef:114:912:880\n"
+    )
+    try:
+        tag, why = sm_drift._last_attest_seal(healthy)
+        check("a well-shaped v3 record answers its seal tag",
+              tag == "0123456789abcdef", why or tag)
+    finally:
+        os.unlink(healthy)
+
+    legacy = planted_log(
         "v2 2026-12-28T00:00:00.000Z 089badd "
         + "a" * 64
         + " unsigned fentry 0123456789abcdef:114:912:880 "
@@ -80,11 +92,11 @@ def main() -> int:
         + "\n"
     )
     try:
-        tag, why = sm_drift._last_attest_seal(healthy)
-        check("a well-shaped v2 record answers its seal tag",
+        tag, why = sm_drift._last_attest_seal(legacy)
+        check("a v2 record an earlier binary wrote still answers its seal tag",
               tag == "0123456789abcdef", why or tag)
     finally:
-        os.unlink(healthy)
+        os.unlink(legacy)
 
     v1 = planted_log(
         "v1 2026-12-28T00:00:00.000Z 089badd "
@@ -103,13 +115,9 @@ def main() -> int:
         os.unlink(v1)
 
     unsealed = planted_log(
-        "v2 2026-12-28T00:00:00.000Z 089badd "
+        "v3 2026-12-28T00:00:00.000Z 089badd "
         + "a" * 64
-        + " unsigned fentry none "
-        + "b" * 64
-        + " "
-        + "c" * 64
-        + "\n"
+        + " fentry none\n"
     )
     try:
         tag, why = sm_drift._last_attest_seal(unsealed)
@@ -118,7 +126,7 @@ def main() -> int:
     finally:
         os.unlink(unsealed)
 
-    malformed = planted_log("v2 2026-12-28T00:00:00.000Z half\n")
+    malformed = planted_log("v3 2026-12-28T00:00:00.000Z 089badd half\n")
     try:
         tag, why = sm_drift._last_attest_seal(malformed)
         check("a malformed line is named, never guessed at",
@@ -169,22 +177,32 @@ def main() -> int:
     check("a moved tag is the named drift",
           not ok and "MOVED" in detail and "fedcba9876543210" in detail, detail)
 
-    # ── The chain-line judge (the sig report's attest-log line) ───
-    ok_line, why = sm_drift._judge_chain_line(
-        "verdict: verified\nattest-log  3 records, head b3:"
-        + "a" * 64
-        + " — chain intact\nnote: the self-hash is a fingerprint\n"
+    # ── The log-line judge (the sig report's attest-log line) ─────
+    ok_line, why = sm_drift._judge_log_line(
+        "Binary SHA-256:\n             " + "a" * 64 + "\n\n"
+        "attest-log  3 records on this host, last seal "
+        "0123456789abcdef:114:912:880\n"
     )
     check("the attest-log line lifts off a healthy report",
-          ok_line is not None and "chain intact" in ok_line, why or ok_line or "")
-    ok_line, why = sm_drift._judge_chain_line(
-        "attest-log  2 records, head b3:"
-        + "b" * 64
-        + " — TAMPERED HISTORY at line 2: the record's digest does not recompute\n"
+          ok_line is not None and "3 records on this host" in ok_line, why or ok_line or "")
+    ok_line, why = sm_drift._judge_log_line(
+        "attest-log  1 record on this host, last seal none — the seat did not "
+        "answer the admission query\n"
     )
-    check("a tampered history's line lifts too — the row judges the words",
-          ok_line is not None and "TAMPERED" in ok_line, why or ok_line or "")
-    ok_line, why = sm_drift._judge_chain_line("verdict: verified\n")
+    check("a read record with a none seal lifts — the seal rows judge the gap",
+          ok_line is not None and "last seal none" in ok_line, why or ok_line or "")
+    ok_line, why = sm_drift._judge_log_line(
+        "attest-log  absent — attach has not run on this host\n"
+    )
+    check("an absent log is the named refusal",
+          ok_line is None and "no read record" in why, why)
+    ok_line, why = sm_drift._judge_log_line(
+        "attest-log  2 records on this host, the last record is not a well-shaped "
+        "v2 or v3 line: garbled\n"
+    )
+    check("a damaged last record is the named refusal",
+          ok_line is None and "damaged" in why, why)
+    ok_line, why = sm_drift._judge_log_line("verdict: verified\n")
     check("a report with no attest-log line is named",
           ok_line is None and "no attest-log line" in why, why)
 

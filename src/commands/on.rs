@@ -238,9 +238,8 @@ pub fn run(verbose: bool) -> i32 {
             crate::info::build::build_time()
         );
         println!(
-            "zenictra: build target {} — commit signature {}",
-            crate::info::build::build_label(),
-            crate::info::build::vcs_commit_sig()
+            "zenictra: build target {}",
+            crate::info::build::build_label()
         );
         println!(
             "zenictra: time {} — pid {}",

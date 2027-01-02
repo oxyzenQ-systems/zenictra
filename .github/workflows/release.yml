@@ -307,32 +307,70 @@ jobs:
           "${BIN}" --help > /dev/null 2>&1 \
             || { echo "::error::the release binary refuses to run"; exit 1; }
           echo "${PLATFORM}: executed --help (exit 0)"
-          # The version report's MATERIALIZED surface (night-signature-
-          # advanced-1): the ownership claim exists only as masked u64
-          # words in .rodata, so the artifact bytes cannot be grepped
-          # for the identity — the -V output materializes it, and
-          # THESE greps are the release lane's identity proof. The
-          # -V exit 0 and the pinned Build label, the tag version,
-          # the build-time grammar, the manifest, the verified
-          # depth-matrix status and the license bytes all ride the
-          # same report.
+          # The version report (night-critical-estate-2, the oQs identity
+          # standard): plain identity facts, no verdict wording. The -V
+          # exit 0 and the pinned Build label, the tag version, the
+          # build-time grammar, the author, the publisher, the license
+          # and the source URL all ride the same report.
           VERSION="${GITHUB_REF_NAME#v}"
-          "${BIN}" -V || { echo "::error::the version report refuses to render"; exit 1; }
-          "${BIN}" -V | grep -F "Build: pro-${PLATFORM}" \
-            || { echo "::error::Expected 'Build: pro-${PLATFORM}' in -V"; exit 1; }
-          "${BIN}" -V | grep -F "zenictra: v${VERSION}" \
-            || { echo "::error::Expected 'zenictra: v${VERSION}' in -V (Cargo.toml/tag drift)"; exit 1; }
-          "${BIN}" -V | grep -F "Build-time: " \
-            || { echo "::error::Expected 'Build-time:' line in -V"; exit 1; }
-          "${BIN}" -V | grep -F "Signature: Pure eBPF builtin" \
-            || { echo "::error::Expected 'Signature:' line in -V"; exit 1; }
-          "${BIN}" -V | grep -F "Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)" \
-            || { echo "::error::Expected materialized signature manifest in -V"; exit 1; }
-          "${BIN}" -V | grep -F "status=verified" \
-            || { echo "::error::Expected Depth-matrix status=verified in -V"; exit 1; }
-          "${BIN}" -V | grep -F "License: AGPL-3.0-only OR LicenseRef-Commercial" \
-            || { echo "::error::Expected license bytes in -V"; exit 1; }
-          echo "${PLATFORM}: materialized -V surface verified (identity, depth-matrix, license)"
+          REPORT="$("${BIN}" -V)" || { echo "::error::the version report refuses to render"; exit 1; }
+          for expected in \
+            "zenictra: v${VERSION}" \
+            "Build: pro-${PLATFORM}" \
+            "Build-time: " \
+            "Author: rezky_nightky (oxyzenQ)" \
+            "Publisher: oxyzenQ-systems" \
+            "License: AGPL-3.0-only OR LicenseRef-Commercial" \
+            "Source: https://github.com/oxyzenQ-systems/zenictra" \
+            "Binary SHA-256:"; do
+            if ! printf '%s\n' "${REPORT}" | grep -Fq "${expected}"; then
+              echo "::error::Expected '${expected}' in -V"
+              printf '%s\n' "${REPORT}"
+              exit 1
+            fi
+          done
+          # No verdict wording may ride the identity surfaces: the
+          # report attributes, it never certifies.
+          if printf '%s\n' "${REPORT}" | grep -Eq 'Official Build|Depth-matrix|AUTHENTIC|TAMPERED'; then
+            echo "::error::the version report carries verdict wording"
+            echo "it must not carry"
+            printf '%s\n' "${REPORT}"
+            exit 1
+          fi
+          # The runtime digest against an independent calculation: the
+          # SHA-256 the binary prints for ITSELF must equal what
+          # coreutils' sha256sum reads off the same file — the digest
+          # is computed for real, never stamped or folded.
+          # The digest line is the indented line under the label.
+          DIGEST_LINE_AWK='/^Binary SHA-256:/ { getline; gsub(/^[[:space:]]+/, ""); print; exit }'
+          REPORTED="$(printf '%s\n' "${REPORT}" | awk "${DIGEST_LINE_AWK}")"
+          MEASURED="$(sha256sum "${BIN}" | awk '{print $1}')"
+          if [ -z "${REPORTED}" ] || [ "${REPORTED}" != "${MEASURED}" ]; then
+            echo "::error::the -V Binary SHA-256 (${REPORTED:-absent}) does not equal sha256sum (${MEASURED})"
+            exit 1
+          fi
+          echo "${PLATFORM}: -V identity verified; the reported digest equals sha256sum"
+          # The sig report: the owner mark EMBEDDED, the identity
+          # fields, the external verification commands naming this
+          # repository and this workflow — and exit 0 (an intact mark).
+          if ! SIG_REPORT="$("${BIN}" sig)"; then
+            echo "::error::the sig report refused - the owner mark is not intact"
+            exit 1
+          fi
+          for expected in \
+            "Owner Mark:  EMBEDDED" \
+            "Author:      rezky_nightky (oxyzenQ)" \
+            "Publisher:   oxyzenQ-systems" \
+            "--repo oxyzenQ-systems/zenictra" \
+            "--signer-workflow .github/workflows/release.yml" \
+            "Embedded identity is attribution, not proof of authenticity."; do
+            if ! printf '%s\n' "${SIG_REPORT}" | grep -Fq "${expected}"; then
+              echo "::error::Expected '${expected}' in the sig report"
+              printf '%s\n' "${SIG_REPORT}"
+              exit 1
+            fi
+          done
+          echo "${PLATFORM}: sig report verified (owner mark embedded, attribution stated, no verdict)"
           # The embedded owner mark (night-critical-estate-2): the
           # structured identity record must sit in the FINAL stripped
           # artifact, in its own allocated section, and carry the

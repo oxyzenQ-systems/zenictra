@@ -4,8 +4,8 @@
 //! The build-facts lane — everything the binary knows about its own
 //! construction (the zelynic `info/build.rs` lineage, ported to
 //! zenictra's surface): the canonical build label chain (build_target,
-//! build_string, build_label), the git-sha and build-time stamps
-//! build.rs injects, and the commit-signature verdict stamp.
+//! build_string, build_label) and the git-sha, build-time, toolchain
+//! and profile stamps build.rs injects.
 //!
 //! Every field is compile-time truth that already rode the binary —
 //! assembly, not runtime probing. No new dependencies, no bloat: just
@@ -101,20 +101,6 @@ pub(crate) fn build_label() -> String {
 /// The git commit hash injected at build time by build.rs.
 pub(crate) fn build_hash() -> &'static str {
     option_env!("GIT_HASH").unwrap_or("unknown")
-}
-
-/// The GPG commit-signature verdict build/gpg.rs stamped over the
-/// commit [`build_hash`] names (night-netrunner-Z1, the zelynic
-/// night-solid-defense-2 shape): `verified:<primary-fpr>` when HEAD's
-/// signature verified against the pinned maintainer key in the
-/// isolated keyring, or the honest degraded state (`unsigned`,
-/// `no-vcs`, `wrong-key:<fpr>`, `no-key[:<fpr>]`, `bad-signature`,
-/// `unavailable`). "unstamped" survives only for an out-of-tree
-/// compile that bypassed build.rs — the sig ladder's D5 row and the
-/// loader's attestation record fail closed on it, never a silent
-/// pass.
-pub(crate) fn vcs_commit_sig() -> &'static str {
-    option_env!("ZENICTRA_VCS_COMMIT_SIG").unwrap_or("unstamped")
 }
 
 /// The build timestamp injected at build time by build.rs.

@@ -45,8 +45,9 @@ night-frontier-Z13 deepens the same lane with the ADMISSION-IMAGE
 SEAL: the program tag the kernel computes over the admitted
 instruction stream (bpf_prog_info's tag, the pin's own fdinfo
 `prog_tag`), sealed into the transparency record at attach
-(src/ebpf/attest/log.rs's v2 grammar) and pinned here per kernel
-line. Three rows ride it:
+(src/ebpf/attest/log.rs's v3 grammar since night-critical-estate-2;
+the v2 lines a host still carries read the same) and pinned here per
+kernel line. Three rows ride it:
 
   - The live tag reads off the pin's own fdinfo (`prog_tag`, the
     kernel's spelling in bpf_prog_show_fdinfo — the kernel's own
@@ -54,6 +55,10 @@ line. Three rows ride it:
   - The attestation record carries the SAME tag (the log and the
     kernel agree; the kernel is the truth, the log is evidence — a
     record that disagrees with the live pin names itself).
+  - The log reads back through the product's own report (`sig`,
+    run unprivileged against the 0644 file): the record count and
+    the last seal the harness compared are the ones the product
+    itself publishes.
   - The tag holds its pin on this line (exact by nature: a hash
     admits no band, so any difference IS the drift — the verifier's
     rewrite of the image moving under the same object). An
@@ -566,8 +571,9 @@ def _read_prog_tag() -> tuple[str | None, str]:
 def _last_attest_seal(path: str = _ATTEST_LOG) -> tuple[str | None, str]:
     """The attestation log's last record's seal tag, or (None, the
     named reason). The record is the attach lane's own sealed
-    verdict (src/ebpf/attest/log.rs's v2 grammar); root reads the
-    0644 file the attach wrote."""
+    verdict (src/ebpf/attest/log.rs's v3 grammar; the v2 lines an
+    earlier binary wrote carry the seal one field later and read
+    the same); root reads the 0644 file the attach wrote."""
     try:
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
@@ -582,17 +588,21 @@ def _last_attest_seal(path: str = _ATTEST_LOG) -> tuple[str | None, str]:
             "the last record is a v1 line (the pre-seal grammar) — the seal "
             "landed with night-frontier-Z13 and this record predates it"
         )
-    if tokens[0] != "v2" or len(tokens) != 9:
+    if tokens[0] == "v2" and len(tokens) == 9:
+        seal_token = tokens[6]
+    elif tokens[0] == "v3" and len(tokens) == 6:
+        seal_token = tokens[5]
+    else:
         return None, (
-            f"the last attestation line is not a well-shaped v2 record: "
+            f"the last attestation line is not a well-shaped v2 or v3 record: "
             f"{last[:120]!r}"
         )
-    if tokens[6] == "none":
+    if seal_token == "none":
         return None, (
             "the last attestation record carries 'none' for its seal — the "
             "seat did not answer the admission query at attach"
         )
-    return tokens[6].split(":", 1)[0], ""
+    return seal_token.split(":", 1)[0], ""
 
 
 def _judge_agreement(record_tag: str | None, live_tag: str,
@@ -710,25 +720,32 @@ def _family_row(tag: str, release: str, line: str) -> tuple[bool, str]:
     return _judge_family(predicted, scope, tag, line, release)
 
 
-def _judge_chain_line(report: str) -> tuple[str | None, str]:
+def _judge_log_line(report: str) -> tuple[str | None, str]:
     """The attest-log line off a sig report — the pure half of the
-    chain row, pinned by the dry-run: (the line, "") or (None, the
-    named reason)."""
+    log row, pinned by the dry-run: (the line, "") or (None, the
+    named reason). A line that names a read record passes; the
+    absent-log shape and a malformed last record fail."""
     line = next((l for l in report.splitlines() if "attest-log" in l), None)
     if line is None:
         return None, (
             f"the sig report carries no attest-log line: {report[-160:]}"
         )
-    return line.strip(), ""
+    line = line.strip()
+    if "record" not in line or "on this host" not in line:
+        return None, f"the product reports no read record: {line}"
+    if "not a well-shaped" in line or "malformed" in line:
+        return None, f"the product names a damaged last record: {line}"
+    return line, ""
 
 
-def _attest_chain_verdict(binary: str, user: str) -> tuple[str | None, str]:
-    """The transparency chain's replay verdict through the product's
-    OWN verifier (the sig verb, run unprivileged against the 0644
-    log): (the report's attest-log line, "") or (None, the named
-    reason). The chain is proven live by the code that ships it."""
+def _attest_log_verdict(binary: str, user: str) -> tuple[str | None, str]:
+    """The log's read-back verdict through the product's OWN report
+    (the sig verb, run unprivileged against the 0644 log): (the
+    report's attest-log line, "") or (None, the named reason). The
+    record the harness compared is proven readable by the code that
+    writes it."""
     rc, out = run(["sudo", "-n", "-u", user, binary, "sig"], timeout=30)
-    line, why = _judge_chain_line(out)
+    line, why = _judge_log_line(out)
     if line is None:
         return None, f"{why} (rc={rc})"
     return line, ""
@@ -736,7 +753,7 @@ def _attest_chain_verdict(binary: str, user: str) -> tuple[str | None, str]:
 
 def _seal_rows(led: Ledger, binary: str, user: str, release: str, line: str) -> None:
     """The admission-image seal's rows (night-frontier-Z13): the live
-    tag off the pin, the attestation record's copy of it, the chain's
+    tag off the pin, the attestation record's copy of it, the log's
     live replay, the per-line pin, and (night-frontier-Z15) the family
     law's verdict over the same tag."""
     with Step(led, "the admission-image seal (night-frontier-Z13)"):
@@ -757,13 +774,11 @@ def _seal_rows(led: Ledger, binary: str, user: str, release: str, line: str) -> 
         else:
             led.fail_row("the attestation record carries the same seal", detail)
 
-        verdict, why = _attest_chain_verdict(binary, user)
+        verdict, why = _attest_log_verdict(binary, user)
         if verdict is None:
-            led.fail_row("the attestation chain verifies on this seat", why)
-        elif "chain intact" in verdict:
-            led.pass_row("the attestation chain verifies on this seat", verdict)
+            led.fail_row("the attestation log reads through the product's report", why)
         else:
-            led.fail_row("the attestation chain verifies on this seat", verdict)
+            led.pass_row("the attestation log reads through the product's report", verdict)
 
         ok, detail = _judge_tag_pin(_SEAL_TABLE.get(line), tag, line, release)
         if ok:

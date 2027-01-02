@@ -23,26 +23,15 @@
 //!   crate. Honors `SOURCE_DATE_EPOCH` (night-frontier-2B, the
 //!   reproducible-build epoch law) — the release repro recipe pins
 //!   the epoch, and the stamped bytes follow it.
-//! - `ZENICTRA_EPOCH_SOURCE` / `ZENICTRA_LOCK_HASH` — which clock
-//!   answered, and the FNV-1a 64 fingerprint over Cargo.lock (the
-//!   dependency-set attestation).
+//! - `ZENICTRA_EPOCH_SOURCE` — which clock answered.
 //! - `ZENICTRA_BUILD` — the canonical build label forwarded from the
 //!   environment (release.yml stamps the matrix platform id).
-//! - `ZENICTRA_VCS_COMMIT_SIG` — the GPG commit-signature verdict
-//!   over HEAD (night-netrunner-Z1, the zelynic night-solid-defense-2
-//!   shape): `verified:<primary-fpr>` when the commit the binary is
-//!   built from carries a GPG signature made by the pinned maintainer
-//!   key (verified in an isolated throwaway keyring against the
-//!   repo's own tracked public key), or the honest degraded state.
-//!   The runtime's sig ladder's D5 row and the attestation record
-//!   consume it. The lane lives in build/gpg.rs.
-//! - `ZENICTRA_TAP_OBJECT_B3` — the blake3 over the staged eBPF
-//!   object (night-depth-hardening-Z1 D2, the zejtron
-//!   night-frontier-Z5 shape): the runtime's `sig` surface re-hashes
-//!   the embedded object against this stamp (the D4 tap-object row),
-//!   so a post-build patch of the ring-0 asset is refused by name.
-//!   Stamped by build/tapstamp.rs the moment the object lands in
-//!   OUT_DIR — both staging lanes funnel through one writer.
+//! - `ZENICTRA_TARGET` — the cargo target triple, for the owner mark
+//!   and the build label.
+//! - `OUT_DIR/owner-mark.bin` — the embedded owner mark
+//!   (night-critical-estate-2): the canonical identity record the
+//!   crate places in its own ELF section, written by
+//!   build/owner_mark.rs from the shared identity and codec modules.
 //!
 //! TWO staging lanes, chosen by one fact — does `ebpf/Cargo.toml`
 //! exist.
@@ -84,29 +73,9 @@ use std::path::PathBuf;
 mod vcs;
 
 // The stamp's reproducibility helpers (night-frontier-2B): the epoch
-// law, the lockfile fingerprint, the pure timestamp formatter.
+// law, the pure timestamp formatter.
 #[path = "build/stamp.rs"]
 mod stamp;
-
-// The GPG commit-signature stamp lane (night-netrunner-Z1): verifies
-// HEAD's commit signature against the pinned maintainer public key in
-// an isolated throwaway keyring and stamps the verdict the runtime's
-// sig ladder and attestation record consume.
-#[path = "build/gpg.rs"]
-mod gpg;
-
-// The dependency-free BLAKE3 the tap digest stamp hashes with (the
-// same vectors the reference b3sum binary answers to; the standalone
-// build suite pins both sides).
-#[path = "build/blake3.rs"]
-mod blake3;
-
-// The tap object's build-time digest stamp (night-depth-hardening-Z1
-// D2): both staging lanes call this the moment the object lands in
-// OUT_DIR, so the digest always describes the exact bytes the host
-// crate embeds — one stamp per lane, one writer of the env.
-#[path = "build/tapstamp.rs"]
-mod tapstamp;
 
 // The owner-mark writer (night-critical-estate-2): the embedded
 // identity record, assembled from the canonical identity module and
@@ -191,14 +160,9 @@ fn main() {
     // of the chain.
     println!("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH");
 
-    // night-frontier-2B, the lockfile attestation: FNV-1a 64 over the
-    // workspace Cargo.lock bytes — the dependency-set fingerprint
-    // riding the binary. Two builds of one commit stamp the same
-    // hash; a manifest or registry drift shows up before any run.
+    // The lockfile is a watched input: a dependency change rebuilds
+    // the stamps (and the owner mark names the build they describe).
     println!("cargo:rerun-if-changed=Cargo.lock");
-    if let Some(lock) = stamp::lockfile_hash() {
-        println!("cargo:rustc-env=ZENICTRA_LOCK_HASH={lock}");
-    }
 
     // Forward the ZENICTRA_BUILD canonical label into the compile-time
     // env consumed by info::build::build_label(). The label is
@@ -239,14 +203,6 @@ fn main() {
         "cargo:rustc-env=ZENICTRA_TARGET={}",
         std::env::var("TARGET").unwrap_or_else(|_| "unknown".to_string())
     );
-
-    // night-netrunner-Z1: the GPG commit-signature verdict over HEAD.
-    // Stamped AFTER the commit-sha chain above — the signature verdict
-    // is evidence ABOUT the commit that chain resolved, and the
-    // runtime surfaces read the two stamps together (the sig ladder's
-    // commit-signature row, the attestation record). The stamp grammar
-    // and the isolated-keyring verification live in build/gpg.rs.
-    gpg::stamp_commit_signature();
 
     // night-critical-estate-2: the owner-mark record — the canonical
     // identity plus the commit stamp, the build label, and the target

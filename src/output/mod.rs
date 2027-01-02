@@ -30,7 +30,7 @@
 //!   - calm grey `#8B8B8B` — the subordinate tier: passive suggestions
 //!     inside an error block explain instead of alarming
 //!   - status green `#50FA7B` — affirmative verdicts (the
-//!     `Depth-matrix:` line's status=verified shape is the one -V body
+//!     `Binary SHA-256:` block is the one -V body
 //!     line that rides this tier)
 //!
 //! # The tail law (night-sig-tail-1, night-sig-tail-2)
@@ -205,16 +205,14 @@ fn wrap_body_line(line: &str, body_open: &str) -> String {
 
 // ── verdict and tier helpers (the stdout report lane) ───────────────
 //
-// These helpers decorate STDOUT report lines — the sig ladder's rows
-// and the version report's Depth-matrix verdict — so they gate on the
-// STDOUT capability probe, not the stderr one. The two gates disagree
+// These helpers decorate STDOUT report lines — the sig report's
+// section banner and the version report's header — so they gate on
+// the STDOUT capability probe, not the stderr one. The two gates disagree
 // exactly when one stream is a terminal and the other is not; the
 // stdout gate keeps pipes byte-identical plain.
 
-/// An affirmative verdict line — status green. The Depth-matrix line
-/// rides this tier on a color-capable stdout (night-signature-
-/// advanced-1: it is the affirmative verdict of the embedded
-/// provenance, not a build fact).
+/// An affirmative verdict line — status green, for a report line
+/// that states a verified fact on a color-capable stdout.
 pub fn ok_line(text: &str) -> String {
     if !stdout_color_enabled() {
         return text.to_string();

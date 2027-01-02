@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-// version_report_tests.rs — the cli/mod.rs test pins, relocated from the inline module (night-improve-18,
-// the zelynic Pattern C test tree: every *.rs test file lives
-// under the crate's test/ directory, wired via #[path]).
-// The module position is unchanged, so super::* still resolves.
+// version_report_tests.rs — the cli/mod.rs test pins (the zelynic
+// Pattern C test tree: every *.rs test file lives under the crate's
+// test/ directory, wired via #[path]). Re-cut at
+// night-critical-estate-2 for the identity report. The module
+// position is unchanged, so super::* still resolves.
 
 use super::*;
 
@@ -28,72 +29,114 @@ fn strip_brand_spans(line: &str) -> String {
     out
 }
 
-/// night-improve-13 contract: the version report carries every
-/// documented line exactly once, in the zelynic reference order —
-/// Build, then Build-time directly after it, then the Signature, then
-/// the Depth-matrix (night-signature-advanced-1), then Copyright,
-/// License, Source. The Copyright and License lines are the
-/// masterclass literals (night-ux-orion-2): no colon after the
-/// Copyright word, the dual-license OR expression on the License line.
+/// The version report's line contract (night-critical-estate-2, the
+/// oQs standard): every identity line exactly once, in order —
+/// Build, Commit, Build-time, Author, Publisher, License, the
+/// Copyright line, Source, then the Binary SHA-256 block — and no
+/// verdict wording anywhere: no "Official Build", no
+/// "Depth-matrix", no "Signature:" line.
 #[test]
-fn version_report_carries_the_zelynic_line_contract() {
+fn version_report_carries_the_identity_line_contract() {
     let body = version_body();
     for line in [
-        "Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)",
-        "Depth-matrix: fp=",
-        "layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor",
-        "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)",
+        "Author: rezky_nightky (oxyzenQ)",
+        "Publisher: oxyzenQ-systems",
         "License: AGPL-3.0-only OR LicenseRef-Commercial",
+        "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)",
         "Source: https://github.com/oxyzenQ-systems/zenictra",
+        "Binary SHA-256:",
     ] {
         let count = body.lines().filter(|l| l.contains(line)).count();
         assert_eq!(count, 1, "line must appear exactly once: {line}");
     }
-    // Ordering: Build-time sits directly after the Build line, the
-    // Signature directly after Build-time (the zelynic reference
-    // shape), the Depth-matrix directly after the Signature
-    // (night-signature-advanced-1), Copyright directly after that.
+    for retired in [
+        "Official Build",
+        "Depth-matrix",
+        "Signature:",
+        "AUTHENTIC",
+        "TAMPERED",
+    ] {
+        assert!(
+            !body.contains(retired),
+            "no verdict wording may return: {retired}"
+        );
+    }
     let lines: Vec<&str> = body.lines().collect();
-    let build_idx = lines
-        .iter()
-        .position(|l| l.starts_with("Build: "))
-        .expect("Build: line present");
+    let position = |prefix: &str| {
+        lines
+            .iter()
+            .position(|l| l.starts_with(prefix))
+            .unwrap_or_else(|| panic!("{prefix} line present: {lines:?}"))
+    };
+    let order = [
+        position("Build: "),
+        position("Commit: "),
+        position("Build-time: "),
+        position("Author: "),
+        position("Publisher: "),
+        position("License: "),
+        position("Copyright (c) "),
+        position("Source: "),
+        position("Binary SHA-256:"),
+    ];
     assert!(
-        lines[build_idx + 1].starts_with("Build-time: "),
-        "Build-time must directly follow Build: {lines:?}"
-    );
-    assert!(
-        lines[build_idx + 2].starts_with("Signature: "),
-        "Signature must directly follow Build-time: {lines:?}"
-    );
-    assert!(
-        lines[build_idx + 3].starts_with("Depth-matrix: "),
-        "Depth-matrix must directly follow Signature: {lines:?}"
-    );
-    assert!(
-        lines[build_idx + 4].starts_with("Copyright (c) "),
-        "Copyright must directly follow Depth-matrix: {lines:?}"
+        order.windows(2).all(|w| w[0] < w[1]),
+        "documented order, got {order:?}"
     );
 }
 
-/// night-ux-orion-2: the license line exists as ONE contiguous
-/// literal (LICENSE_LINE) — the release lane greps exactly those
-/// bytes out of `strings` on shipped artifacts, so the literal is
-/// pinned verbatim here and a drift (a split format! capture, a
-/// dropped door) fails in the unit run, not on a release day.
+/// The identity lines are the canonical identity module's facts —
+/// the single source — never literals maintained beside it.
+#[test]
+fn version_report_identity_lines_come_from_the_canonical_module() {
+    let body = version_body();
+    assert!(body.contains(&format!(
+        "Author: {}",
+        crate::info::identity::author_display()
+    )));
+    assert!(body.contains(&format!("Publisher: {}", crate::info::identity::PUBLISHER)));
+    assert!(body.contains(&format!("Source: {}", crate::info::identity::REPOSITORY)));
+    assert!(body.contains(crate::info::identity::COPYRIGHT_LINE));
+    assert!(body.contains(&format!("License: {}", crate::info::identity::LICENSE_SPDX)));
+}
+
+/// The Binary SHA-256 block carries a 64-hex digest of THIS test
+/// image — the fingerprint law: computed on request, lowercase hex,
+/// equal to an independent read of the image.
+#[test]
+fn the_binary_digest_block_is_a_sha256_fingerprint() {
+    let body = version_body();
+    let digest = body
+        .lines()
+        .find(|l| l.starts_with("            ") && l.trim().len() == 64)
+        .expect("the indented digest line present")
+        .trim();
+    assert!(
+        digest
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()),
+        "{digest}"
+    );
+    let expected = crate::info::digest::file_sha256(std::path::Path::new("/proc/self/exe"))
+        .expect("the test image hashes");
+    assert_eq!(digest, expected);
+}
+
+/// night-ux-orion-2 contract: the License line exists in the exact
+/// contiguous form the release probe greps — assembled once from the
+/// manifest's own SPDX expression, both doors in the same bytes.
 #[test]
 fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
     assert_eq!(
-        LICENSE_LINE,
+        license_line(),
         "License: AGPL-3.0-only OR LicenseRef-Commercial"
     );
+    assert!(version_body().contains("License: AGPL-3.0-only OR LicenseRef-Commercial"));
 }
 
-/// night-ux-orion-2: the copyright line is the owner's masterclass
-/// form — ONE contiguous literal, no colon after the Copyright word
-/// (the Linux kernel / Rust compiler convention), the year range
-/// 2025-2027, the holder the manifest names. Pinned verbatim so a
-/// drift (a reintroduced colon, a year drop) fails in the unit run.
+/// The Copyright line is the masterclass form — ONE contiguous
+/// literal, no colon after the Copyright word — and is the canonical
+/// identity module's own constant.
 #[test]
 fn copyright_line_is_the_masterclass_form() {
     assert_eq!(
@@ -104,59 +147,14 @@ fn copyright_line_is_the_masterclass_form() {
         !COPYRIGHT_LINE.starts_with("Copyright:"),
         "the masterclass form carries no colon after the Copyright word"
     );
+    assert!(std::ptr::eq(
+        &COPYRIGHT_LINE,
+        &crate::info::identity::COPYRIGHT_LINE
+    ));
 }
 
-/// night-signature-advanced-1: the Signature line materializes the
-/// masked manifest verbatim — the full manifest as ONE contiguous
-/// line (never a join artifact), the Depth-matrix line carries the
-/// verified status and the layers token, and the license bytes stay
-/// contiguous for the release probe. The identity no longer exists in
-/// the artifact at rest (the strings-invisibility pin lives in
-/// test/info/signature_tests.rs); the release verification legs grep
-/// the materialized `-V` output instead of the artifact bytes.
-#[test]
-fn signature_surface_materializes_the_masked_layers() {
-    let body = version_body();
-    assert!(
-        body.contains("Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)"),
-        "the materialized manifest renders after the Signature: prefix"
-    );
-    assert!(
-        !body.contains(" (oxyzenQ) 2026"),
-        "night-ux-orion-3: no claim year suffix anywhere on the -V body"
-    );
-    assert!(
-        body.contains(" status=verified "),
-        "the pristine body reports verified"
-    );
-    assert!(
-        body.contains(
-            "layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor"
-        ),
-        "the layers token describes the masked + anchored scheme"
-    );
-    // night-dragon-fly-1 (the zelynic night-dragon-fly-4 shape): the
-    // line names its own coverage — the runtime depths live on `sig`
-    // — and the hint appends AFTER the layers token so fingerprint
-    // parsers splitting on layers= stay byte-stable.
-    assert!(
-        body.contains(" (runtime depths; d4/d5 ride zenictra sig)"),
-        "the Depth-matrix line carries the runtime-depths hint:\n{body}"
-    );
-    assert!(
-        body.contains("License: AGPL-3.0-only OR LicenseRef-Commercial"),
-        "the release probe's license bytes stay contiguous (both doors, one line)"
-    );
-}
-
-/// night-dragon-maintenance-T1: the estate-parity law (the zelynic
-/// version_report_body_is_plain_estate_parity shape) — the -V body
-/// rides the DEFAULT terminal color by construction: the payload
-/// carries no ANSI escape bytes, ever. The color law lives at the
-/// print site, never in the payload: print_version_report wraps the
-/// header lines in brand purple and — the night-signature-advanced-1
-/// exception — the Depth-matrix line in status green, only on a
-/// color-capable stdout; piped output stays byte-identical plain.
+/// The body is plain text — color wraps are the print site's
+/// decision, never the payload's.
 #[test]
 fn version_report_body_is_plain_estate_parity() {
     let (_header, body) = version_report_payload();
@@ -169,13 +167,8 @@ fn version_report_body_is_plain_estate_parity() {
 
 /// The header payload is exactly the two brand lines — name+version,
 /// then the tagline — and each line carries at most ONE brand span
-/// (the single-line law: a multi-line span paints every line after
-/// the first with it). The equality rides the DE-SPANNED text: the
-/// gate is environment law (night-dragon-maintenance-T1, the red-Miri
-/// incident — Miri's isatty answer is nightly-dependent), so the
-/// spans are stripped before the plain-shape comparison and pinned
-/// separately: zero under a captured harness, exactly the one
-/// open/reset pair under a TTY probe, never anything else.
+/// (the single-line law). The equality rides the DE-SPANNED text: the
+/// gate is environment law (Miri's isatty answer is nightly-dependent).
 #[test]
 fn version_report_header_is_two_single_brand_lines() {
     let (header, _body) = version_report_payload();
@@ -192,47 +185,41 @@ fn version_report_header_is_two_single_brand_lines() {
     }
     assert_eq!(
         strip_brand_spans(first),
-        format!("zenictra: v{}", crate::info::build::VERSION)
+        format!("zenictra: v{}", crate::info::identity::VERSION)
     );
     assert_eq!(strip_brand_spans(second), ABOUT);
 }
 
 /// The Build-time stamp carries the Hinnant ISO 8601 shape
-/// `YYYY-MM-DD HH:MMZ` (night-pro-1, the estate-wide format; or the
-/// documented "unknown" fallback) — never an empty string or a
-/// foreign format.
+/// (`YYYY-MM-DD HH:MMZ`) or the honest "unknown".
 #[test]
 fn build_time_stamp_shape_is_iso8601_yyyy_mm_dd_hh_mm_z() {
-    let line = version_body()
+    let body = version_body();
+    let line = body
         .lines()
         .find(|l| l.starts_with("Build-time: "))
         .expect("Build-time line present")
-        .trim_start_matches("Build-time: ")
-        .to_string();
-    if line == "unknown" {
-        return; // degraded path, documented
-    }
-    assert!(line.ends_with('Z'), "shape: {line}");
-    let body = line.trim_end_matches('Z');
-    let (date, time) = body.split_once(' ').expect("YYYY-MM-DD HH:MM split");
-    let parts: Vec<&str> = date.split('-').collect();
-    assert_eq!(parts.len(), 3, "YYYY-MM-DD shape: {date}");
-    assert_eq!(parts[0].len(), 4, "YYYY shape: {date}");
-    assert_eq!(parts[1].len(), 2, "MM shape: {date}");
-    assert_eq!(parts[2].len(), 2, "DD shape: {date}");
-    assert_eq!(time.matches(':').count(), 1, "HH:MM shape: {time}");
+        .trim_start_matches("Build-time: ");
+    assert!(
+        line == "unknown"
+            || (line.len() == 17
+                && line.as_bytes()[4] == b'-'
+                && line.as_bytes()[7] == b'-'
+                && line.as_bytes()[10] == b' '
+                && line.ends_with('Z')),
+        "ISO 8601 UTC minute shape or unknown, got: {line}"
+    );
 }
 
-/// The clap surface and the intercepted surface share ONE body —
-/// both carry the Build facts, so the two paths can never disagree
-/// about provenance.
+/// One renderer: the report is built only by `version_body`, and the
+/// header it prints carries the same version constant the identity
+/// module names.
 #[test]
-fn long_version_embeds_the_shared_body() {
-    let body = version_body();
-    for line in body.lines() {
-        assert!(
-            long_version().contains(line),
-            "clap surface must embed the shared body line: {line}"
-        );
-    }
+fn one_renderer_carries_the_version_constant() {
+    let (header, body) = version_report_payload();
+    assert_eq!(
+        strip_brand_spans(header.lines().next().unwrap()),
+        format!("zenictra: v{}", crate::info::identity::VERSION)
+    );
+    assert!(body.contains(&format!("Build: {}", crate::info::build::build_label())));
 }

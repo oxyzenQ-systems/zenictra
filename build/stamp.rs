@@ -3,11 +3,11 @@
 
 //! The build stamp's reproducibility helpers (night-frontier-2B):
 //! the epoch law (SOURCE_DATE_EPOCH honored, the wall clock the
-//! documented fallback), the lockfile attestation (FNV-1a 64 over
-//! the workspace Cargo.lock), and the pure unix-seconds -> stamp
-//! formatter. Pure move out of build.rs (the 600-line LOC law); the
-//! standalone suite (rustc --edition 2024 --test build.rs) still
-//! compiles and runs these tests through the build.rs include.
+//! documented fallback) and the pure unix-seconds -> stamp
+//! formatter. Pure move out of build.rs (the 600-line LOC law). The
+//! former FNV-1a lockfile fingerprint is retired
+//! (night-critical-estate-2): no runtime consumer ever read it, and
+//! the owner's standard admits no custom fingerprint systems.
 
 /// The reproducible-build epoch law (night-frontier-2B): the build
 /// timestamp honors `SOURCE_DATE_EPOCH` — the reproducible-builds
@@ -44,16 +44,6 @@ fn source_date_epoch() -> Option<i64> {
     text.parse::<i64>().ok()
 }
 
-/// The lockfile attestation (night-frontier-2B): reads the workspace
-/// `Cargo.lock` and fingerprints it — FNV-1a 64, the same primitive
-/// the audit estate already rides — returning the 16-hex stamp.
-/// `None` only when the file is absent (a hand-pruned tree), which
-/// the consumer reports as "unknown" instead of inventing a value.
-pub(super) fn lockfile_hash() -> Option<String> {
-    let bytes = std::fs::read("Cargo.lock").ok()?;
-    Some(fnv1a64(&bytes))
-}
-
 /// The rustc that compiled this binary (night-cybergym-13, the
 /// zyntralium doctor parity): runs `RUSTC --version` against the
 /// compiler cargo itself drives, answering the "rustc 1.101.0
@@ -70,20 +60,6 @@ pub(super) fn rustc_version_report() -> String {
         .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "unknown".to_string())
-}
-
-/// FNV-1a 64 over raw bytes — the byte-stream twin of the audit
-/// harness's `fnv1a_f32` (same offset/prime constants, std only, no
-/// crate in the build script).
-fn fnv1a64(bytes: &[u8]) -> String {
-    const OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
-    const PRIME: u64 = 0x0000_0100_0000_01b3;
-    let mut hash = OFFSET;
-    for &byte in bytes {
-        hash ^= u64::from(byte);
-        hash = hash.wrapping_mul(PRIME);
-    }
-    format!("{hash:016x}")
 }
 
 /// Pure formatting function — takes unix-epoch seconds and returns
@@ -215,32 +191,5 @@ mod tests {
         // environment the suite started in).
         unsafe { std::env::remove_var("SOURCE_DATE_EPOCH") };
         assert_eq!(source_date_epoch(), None);
-    }
-
-    #[test]
-    fn fnv1a64_matches_the_reference_vectors() {
-        // FNV-1a 64 test vectors computed with the reference algorithm
-        // (offset 0xcbf29ce484222325, prime 0x100000001b3) — the
-        // empty-bytes identity and three short literals.
-        assert_eq!(fnv1a64(b""), "cbf29ce484222325");
-        assert_eq!(fnv1a64(b"a"), "af63dc4c8601ec8c");
-        assert_eq!(fnv1a64(b"Cargo"), "6f6097a17b8e18c7");
-        assert_eq!(fnv1a64(b"lock"), "ce14f5ad70f6ece2");
-    }
-
-    #[test]
-    fn lockfile_hash_answers_the_workspace_lock() {
-        // The real tree's Cargo.lock sits beside this build script —
-        // the stamp must resolve against it (16 lowercase hex) and be
-        // stable across two reads of the same bytes.
-        let first = lockfile_hash().expect("the workspace carries Cargo.lock");
-        let second = lockfile_hash().expect("the file did not move mid-test");
-        assert_eq!(first, second, "one file, one fingerprint");
-        assert_eq!(first.len(), 16, "FNV-1a 64 renders as 16 hex chars");
-        assert!(
-            first
-                .bytes()
-                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
-        );
     }
 }

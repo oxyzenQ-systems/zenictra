@@ -55,13 +55,15 @@
 //! reason.
 //!
 //! The `-V` / `--version` surface (night-improve-13, the zelynic
-//! reference contract): intercepted when it is the FIRST argument —
-//! the documented invocation shape (`zenictra -V`) — so the version
-//! report renders through the brand lane (purple TTY header; the
-//! clap path shares one body via [`cli`]), instead of clap's plain
-//! dump. Any other position falls through to clap, whose own version
-//! rendering carries the same report body — the two surfaces cannot
-//! drift on facts.
+//! reference contract; re-cut at night-critical-estate-2):
+//! intercepted when a standalone `-V` or `--version` appears
+//! anywhere in the arguments, so the version report renders through
+//! the brand lane (purple TTY header) with the executable's
+//! SHA-256 computed only for this request — clap's command is never
+//! built for a version request, so no other invocation pays for the
+//! digest. The interception is sound because no argument of this
+//! CLI accepts a hyphen-prefixed value (no `allow_hyphen_values`
+//! anywhere): a standalone `-V` can only mean the version flag.
 //!
 //! The shell law (night-masterzen-1, the zylaxion shape): fatal
 //! parse errors render through the UX bridge ([`cli::ux`]) —
@@ -108,20 +110,19 @@ use crate::cli::Commands;
 use clap::Parser as _;
 
 fn main() {
-    // -V / --version (night-improve-13): intercepted when it is the
-    // FIRST argument — the documented invocation shape (`zenictra -V`) —
-    // so the version report renders through the brand lane (purple
-    // TTY header; the clap path shares one body), instead of clap's
-    // plain dump. Any other position falls through to clap, whose own
-    // version rendering carries the same report body (the two
-    // surfaces share one body via cli::version_body, they cannot
-    // drift on facts).
+    // -V / --version (night-improve-13; night-critical-estate-2):
+    // intercepted as a standalone token ANYWHERE in the arguments,
+    // before clap builds its command — the version report renders
+    // through the brand lane with the executable's SHA-256 computed
+    // for this request alone, and every other invocation never
+    // reaches the digest. No argument of this CLI takes a
+    // hyphen-prefixed value, so a standalone -V is unambiguous.
     // night-cafe-2: the fast path reads the OS strings - `args()`
     // panics on a non-UTF-8 argv, and clap (which owns the real parse)
     // would have refused it quietly instead.
     if std::env::args_os()
-        .nth(1)
-        .is_some_and(|a| a == "-V" || a == "--version")
+        .skip(1)
+        .any(|a| a == "-V" || a == "--version")
     {
         cli::print_version_report();
         std::process::exit(0);

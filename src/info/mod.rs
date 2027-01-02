@@ -16,12 +16,12 @@
 //!   format of the embedded marker, shared with the build script.
 //! - [`owner`] — the marker as THIS binary carries it, in the
 //!   allocated ELF section `.oxyzenq.owner`, and its integrity state.
-//! - [`signature`] — the masked provenance depth matrix
-//!   (night-signature-advanced-1), retiring in this series.
+//! - [`digest`] — the running executable's SHA-256, computed only
+//!   for the version and signature reports.
 
 pub mod build;
 pub mod clock;
+pub mod digest;
 pub mod identity;
 pub mod mark;
 pub mod owner;
-pub mod signature;

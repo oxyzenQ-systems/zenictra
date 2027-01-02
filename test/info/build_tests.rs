@@ -94,30 +94,6 @@ fn build_time_shape_is_iso8601_or_unknown() {
     assert_eq!(time.matches(':').count(), 1, "HH:MM shape: {time}");
 }
 
-/// The commit-signature stamp rides the documented stamp grammar —
-/// one of the seven states build/gpg.rs emits (or the documented
-/// "unstamped" fallback for an out-of-tree compile). The sig ladder's
-/// D5 row dispatches on this grammar, so a foreign shape would fail
-/// closed there; the pin here keeps the grammar surface honest.
-#[test]
-fn vcs_commit_sig_rides_the_documented_grammar() {
-    let stamp = vcs_commit_sig();
-    const STATES: [&str; 8] = [
-        "verified:",
-        "wrong-key:",
-        "no-key",
-        "bad-signature",
-        "unsigned",
-        "no-vcs",
-        "unavailable",
-        "unstamped",
-    ];
-    assert!(
-        STATES.iter().any(|s| stamp.starts_with(s)),
-        "documented stamp states only, got: {stamp}"
-    );
-}
-
 /// The rustc stamp (night-cybergym-13, the sibling's doctor parity)
 /// is either the full "rustc <version> (<hash> <date>)" shape
 /// build.rs stamps from the compiler cargo drove, or the documented

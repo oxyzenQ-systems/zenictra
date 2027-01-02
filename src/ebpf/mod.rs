@@ -13,9 +13,9 @@
 //! - [`embedded`] — aligned embedding of the tap object.
 //! - [`bpf_syscall`] — the raw-syscall fentry link lane.
 //! - [`loader`] — the attach orchestration and the wire vocabulary.
-//! - [`attest`] — the supply-chain attestation core: the three-state
-//!   verdict vocabulary, the commit-signature policy, and the
-//!   transparency log the attach lane writes.
+//! - [`attest`] — the attestation core: the loaded tap object's
+//!   SHA-256 and the local log the attach lane writes (the kernel's
+//!   admission seal per attach, read back by the proof seat).
 
 pub mod args;
 pub mod attest;

@@ -176,8 +176,14 @@ def _tamper_last_seal(text: str, planted: str) -> str:
     lines = text.splitlines()
     for i in range(len(lines) - 1, -1, -1):
         tokens = lines[i].split()
-        if tokens and tokens[0] == "v2" and len(tokens) == 9:
-            tokens[6] = f"{planted}:sha256"
+        # The seal token's seat by grammar (src/ebpf/attest/log.rs):
+        # v3 (since night-critical-estate-2) carries it sixth, the
+        # v2 lines an earlier binary wrote carry it seventh.
+        seat = 5 if tokens and tokens[0] == "v3" and len(tokens) == 6 else (
+            6 if tokens and tokens[0] == "v2" and len(tokens) == 9 else None
+        )
+        if seat is not None:
+            tokens[seat] = f"{planted}:sha256"
             lines[i] = " ".join(tokens)
             return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
     return text

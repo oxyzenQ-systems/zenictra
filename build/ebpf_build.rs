@@ -263,10 +263,6 @@ fn validate_and_stage(data: &[u8]) {
     let dst = out_dir.join(TAP_STAGED_OBJECT);
     std::fs::write(&dst, data)
         .unwrap_or_else(|e| panic!("failed to stage {} into OUT_DIR: {e}", dst.display()));
-    // The digest stamp (night-depth-hardening-Z1 D2): the moment the
-    // object lands in OUT_DIR, both lanes stamp the blake3 the
-    // runtime's D4 sig row re-hashes against.
-    super::tapstamp::stamp_tap_digest(&out_dir);
 }
 
 /// The nested-build pre-flight: the pinned toolchain resolvable and

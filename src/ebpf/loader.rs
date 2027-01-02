@@ -119,11 +119,6 @@ pub enum AttachError {
     /// The embedded object sits at an unaligned address — a build
     /// regression, not an environment problem.
     ObjectUnaligned { detail: String },
-    /// The supply-chain anchor gate refused: the embedded tap object
-    /// does not re-hash to the build-time stamp (or the stamp is
-    /// absent — an out-of-tree compile bypassing build.rs). The
-    /// loader refuses to load an unsealed object into the kernel.
-    ObjectUnsealed { detail: String },
     /// The object failed to load (parse or verifier).
     ObjectLoad { detail: String },
     /// The fentry program failed to load.
@@ -164,13 +159,6 @@ impl core::fmt::Display for AttachError {
                  CONFIG_DEBUG_INFO_BTF=y cannot host the tap"
             ),
             AttachError::ObjectUnaligned { detail } => write!(f, "{detail}"),
-            AttachError::ObjectUnsealed { detail } => write!(
-                f,
-                "the tap object failed the supply-chain anchor gate: {} — the loader \
-                 refuses to load an unsealed object into the kernel (run `zenictra sig` \
-                 for the full depth-matrix verdict)",
-                detail.trim_end()
-            ),
             AttachError::ObjectLoad { detail } => {
                 write!(f, "failed to load the tap object: {detail}")
             }
@@ -237,28 +225,14 @@ pub fn attach() -> Result<AttachOutcome, AttachError> {
         });
     }
 
-    // 2. THE SUPPLY-CHAIN ANCHOR GATE (night-netrunner-Z1, the
-    //    zylaxion loader shape ported): the loader refuses an
-    //    unsealed object BEFORE anything else it does — the
-    //    artifact's own integrity is a precondition for every probe
-    //    and syscall that follows (a tampered binary must not be
-    //    trusted to report about the host either). The gate re-hashes
-    //    the bytes it is about to hand the kernel against the
-    //    build-time stamp (ZENICTRA_TAP_OBJECT_B3) — the same verdict
-    //    the sig report's D4 row renders, one core in
-    //    [`crate::ebpf::attest`], so the two surfaces can never
-    //    disagree about whether the object is sealed. Fail-closed:
-    //    only `Pass` loads — a `refused` drift AND an `unavailable`
-    //    stamp (an out-of-tree compile that bypassed build.rs) both
-    //    refuse — while the sig report's D4 row renders the same
-    //    verdict's honest word.
-    match crate::ebpf::attest::object_anchor_verdict(option_env!("ZENICTRA_TAP_OBJECT_B3"), TAP_ELF)
-    {
-        (crate::ebpf::attest::DepthStatus::Pass, _) => {}
-        (_, verdict) => {
-            return Err(AttachError::ObjectUnsealed { detail: verdict });
-        }
-    }
+    // 2. The tap object's structural validation (the unaligned
+    //    check below at load) is the loader's own precondition. The
+    //    former supply-chain anchor gate that stood here is retired
+    //    (night-critical-estate-2): a stamp read from the same
+    //    binary proved nothing an editor could not forge in one
+    //    pass; the artifact's integrity is the published SHA-256 and
+    //    the attestation's business, and the object's parity with
+    //    its source is the CI parity gate's.
 
     // 3. The privilege gate.
     if !current_user_is_root() {
@@ -338,10 +312,10 @@ pub fn attach() -> Result<AttachOutcome, AttachError> {
             //    unprivileged player opens both afterwards. The grant
             //    is verified before this verb returns.
             let (ownership, grant_ok) = hand_over_to_desktop();
-            // 8. THE TRANSPARENCY RECORD (night-netrunner-Z1): what
-            //    loaded, when, from which commit, under whose
-            //    signature — appended to the local hash-chained
-            //    attestation log (/var/lib/zenictra/attestation.log).
+            // 8. THE ATTESTATION RECORD (night-netrunner-Z1): what
+            //    loaded, when, from which commit, under which kernel
+            //    seal — appended to the local attestation log
+            //    (/var/lib/zenictra/attestation.log).
             //    Fail-OPEN by design: the log is evidence, not a gate
             //    — an unwritable state directory (a read-only host, a
             //    stripped container) warns and the attach stands; the
@@ -359,8 +333,7 @@ pub fn attach() -> Result<AttachOutcome, AttachError> {
             let record = crate::ebpf::attest::log::AttestRecord {
                 timestamp: crate::info::clock::iso_utc_millis(),
                 commit: crate::info::build::build_hash().to_string(),
-                tap_b3: crate::ebpf::attest::tap_object_digest_hex(),
-                sig_state: crate::info::build::vcs_commit_sig().to_string(),
+                tap_sha256: crate::ebpf::attest::tap_object_sha256_hex(),
                 chain_step: "fentry".to_string(),
                 seal,
             };

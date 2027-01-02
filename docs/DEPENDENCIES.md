@@ -25,7 +25,7 @@ format and the event dispatch, the same class of crate as `libc`),
 not a GUI framework — everything a toolkit would do, this tree
 does itself, in files you can read in an afternoon. The whole
 resolve graph — the shipped binary plus its build plumbing — is
-**64 unique crates**, and the direct dependencies are **11**.
+**60 unique crates**, and the direct dependencies are **10**.
 
 ## The direct dependencies, each with its job
 
@@ -36,7 +36,6 @@ resolve graph — the shipped binary plus its build plumbing — is
 | `nix` 0.31 | syscalls | The audited API surface: signal, poll, user, fs — the feature list is exactly the used gates (a narrower nix than most CLIs pull). |
 | `libc` 0.2 | syscalls | The raw BPF syscalls (`src/ebpf/bpf_syscall.rs`) where aya's typed API cannot reach, plus the memfd/mmap/poll calls in the overlay. |
 | `sha2` 0.11 | integrity | The tree's ONE SHA-256 (RustCrypto, pure Rust, no build script): the config seal (`src/settings/settings_hash.rs`) and, from night-critical-estate-2, the release identity lane's digest of the running executable. The owner's standard: no digest implemented by hand where a standard library provides it. |
-| `blake3` 1 | integrity (retiring) | The config seal, the setup ledger's fingerprints, the release self-hash. `default-features = false` with `std`+`pure`: no C, no asm — the supply-chain surface the tree refuses. |
 | `wayland-client` 0.31 | GUI wire | The Wayland connection, event queue, proxy dispatch. Protocol only — zero widgets, zero drawing. |
 | `wayland-protocols` 0.32 | GUI wire | The standard protocol definitions (xdg, the seat, the output). |
 | `wayland-scanner` 0.31 | GUI wire | Compile-time codegen: turns protocol XML into Rust bindings. Its `quick-xml` pull parses PROTOCOLS at build time, never at runtime. |
@@ -61,8 +60,8 @@ tables). No image codecs (`png`, `image` — none at runtime). No
 cannot acquire it even transitively; the one documented carve-out
 is aya-ebpf's host-side build probe, which never compiles into the
 shipped object). No wildcard versions (`deny.toml` denies them),
-no non-crates.io sources, no C toolchain at build time (blake3's
-pure path; musl static-pie otherwise). `cargo deny` runs in CI
+no non-crates.io sources, no C toolchain at build time (sha2 is
+pure Rust; musl static-pie otherwise). `cargo deny` runs in CI
 over every tracked lock.
 
 ## The from-scratch inventory — who does the toolkit's job
@@ -97,7 +96,7 @@ over every tracked lock.
   shaped per-mode, no decoration, no window management. No
   mainstream toolkit serves that shape as a first-class citizen —
   the raw protocol is the short path.
-- **The audit surface stays small.** 64 crates, no FFI beyond the
+- **The audit surface stays small.** 60 crates, no FFI beyond the
   Wayland socket and the kernel calls, no serde, no image parsers
   — a graph a reviewer can hold in their head. That is a security
   posture, not an aesthetic.
